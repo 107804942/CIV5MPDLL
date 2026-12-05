@@ -3719,27 +3719,27 @@ MajorCivApproachTypes CvDiplomacyAI::GetBestApproachTowardsMajorCiv(PlayerTypes 
 			continue;
 
 		// DECLARE_WAR: we were asked to join a war against this player
-		if(pMinorCivAI->IsActiveQuestForPlayer(eMyPlayer, MINOR_CIV_QUEST_DECLARE_WAR))
+		if(pMinorCivAI->IsActiveQuestForPlayer(eMyPlayer, g_QuestTypeIDs.DECLARE_WAR))
 		{
-			if(pMinorCivAI->GetQuestData1(eMyPlayer, MINOR_CIV_QUEST_DECLARE_WAR) == ePlayer)
+			if(pMinorCivAI->GetQuestData1(eMyPlayer, g_QuestTypeIDs.DECLARE_WAR) == ePlayer)
 			{
 				iNumQuestsAgainstWar++;
 			}
 		}
 
 		// LEAGUE_SANCTION: we were asked to hold a trade embargo against this player
-		if(pMinorCivAI->IsActiveQuestForPlayer(eMyPlayer, MINOR_CIV_QUEST_LEAGUE_SANCTION))
+		if(pMinorCivAI->IsActiveQuestForPlayer(eMyPlayer, g_QuestTypeIDs.LEAGUE_SANCTION))
 		{
-			if(pMinorCivAI->GetQuestData1(eMyPlayer, MINOR_CIV_QUEST_LEAGUE_SANCTION) == ePlayer)
+			if(pMinorCivAI->GetQuestData1(eMyPlayer, g_QuestTypeIDs.LEAGUE_SANCTION) == ePlayer)
 			{
 				iNumQuestsAgainstHostile++;
 			}
 		}
 
 		// DENOUNCE_MAJOR: we were asked to publicly denounce this player
-		if(pMinorCivAI->IsActiveQuestForPlayer(eMyPlayer, MINOR_CIV_QUEST_DENOUNCE_MAJOR))
+		if(pMinorCivAI->IsActiveQuestForPlayer(eMyPlayer, g_QuestTypeIDs.DENOUNCE_MAJOR))
 		{
-			if(pMinorCivAI->GetQuestData1(eMyPlayer, MINOR_CIV_QUEST_DENOUNCE_MAJOR) == ePlayer)
+			if(pMinorCivAI->GetQuestData1(eMyPlayer, g_QuestTypeIDs.DENOUNCE_MAJOR) == ePlayer)
 			{
 				iNumQuestsAgainstHostile++;
 			}
@@ -4708,7 +4708,7 @@ MinorCivApproachTypes CvDiplomacyAI::GetBestApproachTowardsMinorCiv(PlayerTypes 
 	////////////////////////////////////
 	// QUESTS - are there any active quests that might sway our decision?
 	////////////////////////////////////
-	if(GET_PLAYER(ePlayer).GetMinorCivAI()->IsActiveQuestForPlayer(GetPlayer()->GetID(), MINOR_CIV_QUEST_PLEDGE_TO_PROTECT))
+	if(GET_PLAYER(ePlayer).GetMinorCivAI()->IsActiveQuestForPlayer(GetPlayer()->GetID(), g_QuestTypeIDs.PLEDGE_TO_PROTECT))
 	{
 		viApproachWeights[MINOR_CIV_APPROACH_PROTECTIVE] += 3; //antonjs: todo: constant/XML
 	}
@@ -4979,9 +4979,9 @@ bool CvDiplomacyAI::IsHasActiveGoldQuest()
 	for(int iMinorLoop = MAX_MAJOR_CIVS; iMinorLoop < MAX_CIV_PLAYERS; iMinorLoop++)
 	{
 		PlayerTypes eMinor = (PlayerTypes)iMinorLoop;
-		if(GET_PLAYER(eMinor).GetMinorCivAI()->IsActiveQuestForPlayer(GetPlayer()->GetID(), MINOR_CIV_QUEST_GIVE_GOLD))
+		if(GET_PLAYER(eMinor).GetMinorCivAI()->IsActiveQuestForPlayer(GetPlayer()->GetID(), g_QuestTypeIDs.GIVE_GOLD))
 			return true;
-		if(GET_PLAYER(eMinor).GetMinorCivAI()->IsActiveQuestForPlayer(GetPlayer()->GetID(), MINOR_CIV_QUEST_INVEST))
+		if(GET_PLAYER(eMinor).GetMinorCivAI()->IsActiveQuestForPlayer(GetPlayer()->GetID(), g_QuestTypeIDs.INVEST))
 			return true;
 	}
 	return false;
@@ -13617,7 +13617,7 @@ void CvDiplomacyAI::DoContactMinorCivs()
 			DoUpdateMinorCivProtection(eMinor, eApproach);
 
 			// Do we want to connect to this player?
-			if(pMinorCivAI->IsActiveQuestForPlayer(eID, MINOR_CIV_QUEST_ROUTE))
+			if(pMinorCivAI->IsActiveQuestForPlayer(eID, g_QuestTypeIDs.ROUTE))
 			{
 				if(eApproach == MINOR_CIV_APPROACH_PROTECTIVE ||
 				        eApproach == MINOR_CIV_APPROACH_FRIENDLY)
@@ -13834,13 +13834,13 @@ void CvDiplomacyAI::DoContactMinorCivs()
 
 					//antonjs: todo: work extra gold quest INF potential into the friends/allies/passing logic as well
 					// Gold gift quest is active, so we would get more bang for our bucks
-					if(pMinorCivAI->IsActiveQuestForPlayer(eID, MINOR_CIV_QUEST_GIVE_GOLD))
+					if(pMinorCivAI->IsActiveQuestForPlayer(eID, g_QuestTypeIDs.GIVE_GOLD))
 					{
 						iValue += 150; //antonjs: todo: constant/XML
 					}
 
 					// Invest quest is active, so we would get more bang for our bucks
-					if(pMinorCivAI->IsActiveQuestForPlayer(eID, MINOR_CIV_QUEST_INVEST))
+					if(pMinorCivAI->IsActiveQuestForPlayer(eID, g_QuestTypeIDs.INVEST))
 					{
 						iValue += 100; //antonjs: todo: constant/XML
 					}
@@ -21922,10 +21922,10 @@ bool CvDiplomacyAI::IsResearchAgreementQuestWithPlayer(PlayerTypes ePlayer)
 				continue;
 
 			CvMinorCivAI* pMinorAI = kMinor.GetMinorCivAI();
-			if(!pMinorAI || !pMinorAI->IsActiveQuestForPlayer(GetPlayer()->GetID(), MINOR_CIV_QUEST_RESEARCH_AGREEMENT))
+			if(!pMinorAI || !pMinorAI->IsActiveQuestForPlayer(GetPlayer()->GetID(), g_QuestTypeIDs.RESEARCH_AGREEMENT))
 				continue;
 
-			PlayerTypes eTarget = (PlayerTypes)pMinorAI->GetQuestData1(GetPlayer()->GetID(), MINOR_CIV_QUEST_RESEARCH_AGREEMENT);
+			PlayerTypes eTarget = (PlayerTypes)pMinorAI->GetQuestData1(GetPlayer()->GetID(), g_QuestTypeIDs.RESEARCH_AGREEMENT);
 			if(eTarget >= 0 && eTarget < MAX_MAJOR_CIVS)
 				m_abResearchAgreementQuestTarget[eTarget] = true;
 		}
@@ -25698,7 +25698,7 @@ static bool CanBullyProtectedCityState(CvDiplomacyAI* pOwner, CvMinorCivAI* pTar
 }
 
 /// Is this quest still active and not expired?
-static bool IsCityStateQuestCurrent(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, MinorCivQuestTypes eQuest)
+static bool IsCityStateQuestCurrent(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, QuestTypes eQuest)
 {
 	if (pMinorAI == NULL)
 		return false;
@@ -25734,19 +25734,19 @@ void CvDiplomacyAI::UpdateCityStateQuestBuildingTarget()
 			continue;
 
 		// Check the (cheap) quest test before the (expensive) ranking
-		if (!IsCityStateQuestCurrent(pMinorAI, eMe, MINOR_CIV_QUEST_SPREAD_BUILDING))
+		if (!IsCityStateQuestCurrent(pMinorAI, eMe, g_QuestTypeIDs.SPREAD_BUILDING))
 			continue;
 
 		if (!IsCityStateInQuestFocus(eMinor, 3))
 			continue;
 
-		BuildingTypes eBuilding = (BuildingTypes)pMinorAI->GetQuestData1(eMe, MINOR_CIV_QUEST_SPREAD_BUILDING);
+		BuildingTypes eBuilding = (BuildingTypes)pMinorAI->GetQuestData1(eMe, g_QuestTypeIDs.SPREAD_BUILDING);
 		if (eBuilding == NO_BUILDING)
 			continue;
 
 		// Count how many of our cities already have it; once the target is met the quest
 		// completes on its own and there is no reason to push production.
-		int iTarget = pMinorAI->GetQuestData2(eMe, MINOR_CIV_QUEST_SPREAD_BUILDING);
+		int iTarget = pMinorAI->GetQuestData2(eMe, g_QuestTypeIDs.SPREAD_BUILDING);
 		int iCount = 0;
 		int iCityLoop;
 		for (CvCity* pCity = GetPlayer()->firstCity(&iCityLoop); pCity != NULL; pCity = GetPlayer()->nextCity(&iCityLoop))
@@ -25833,10 +25833,10 @@ static void DoCityStateQuestGoldDonation(CvPlayer* pPlayer, CvMinorCivAI* pMinor
 	int iGift = 0;
 
 	// Large donation quest: pay exactly what is still missing
-	if (IsCityStateQuestCurrent(pMinorAI, eMe, MINOR_CIV_QUEST_DONATE_GOLD))
+	if (IsCityStateQuestCurrent(pMinorAI, eMe, g_QuestTypeIDs.DONATE_GOLD))
 	{
-		int iTarget = pMinorAI->GetQuestData1(eMe, MINOR_CIV_QUEST_DONATE_GOLD);
-		int iBefore = pMinorAI->GetQuestData2(eMe, MINOR_CIV_QUEST_DONATE_GOLD);
+		int iTarget = pMinorAI->GetQuestData1(eMe, g_QuestTypeIDs.DONATE_GOLD);
+		int iBefore = pMinorAI->GetQuestData2(eMe, g_QuestTypeIDs.DONATE_GOLD);
 		int iRemaining = iTarget - (pMinorAI->GetNumGoldGifted(eMe) - iBefore);
 
 		if (iRemaining > 0 && iAvailable >= iRemaining)
@@ -25844,7 +25844,7 @@ static void DoCityStateQuestGoldDonation(CvPlayer* pPlayer, CvMinorCivAI* pMinor
 	}
 
 	// Ordinary gold quest: one standard tier is enough to complete it
-	if (iGift == 0 && IsCityStateQuestCurrent(pMinorAI, eMe, MINOR_CIV_QUEST_GIVE_GOLD))
+	if (iGift == 0 && IsCityStateQuestCurrent(pMinorAI, eMe, g_QuestTypeIDs.GIVE_GOLD))
 	{
 		if (iAvailable / 2 >= GC.getMINOR_GOLD_GIFT_LARGE())
 			iGift = GC.getMINOR_GOLD_GIFT_LARGE();
@@ -25936,10 +25936,10 @@ void CvDiplomacyAI::DoCityStateQuestAI()
 
 		// 1) Hostile quests: once the quest is 5+ turns old, carry it out at once
 		//    if the target is already the enemy of one of our offensive operations.
-		if (IsCityStateQuestCurrent(pMinorAI, eMe, MINOR_CIV_QUEST_DECLARE_WAR))
+		if (IsCityStateQuestCurrent(pMinorAI, eMe, g_QuestTypeIDs.DECLARE_WAR))
 		{
-			PlayerTypes eTarget = (PlayerTypes)pMinorAI->GetQuestData1(eMe, MINOR_CIV_QUEST_DECLARE_WAR);
-			int iStart = pMinorAI->GetQuestStartTurn(eMe, MINOR_CIV_QUEST_DECLARE_WAR);
+			PlayerTypes eTarget = (PlayerTypes)pMinorAI->GetQuestData1(eMe, g_QuestTypeIDs.DECLARE_WAR);
+			int iStart = pMinorAI->GetQuestStartTurn(eMe, g_QuestTypeIDs.DECLARE_WAR);
 
 			if (iStart >= 0 && iTurn - iStart >= 5
 				&& eTarget >= 0 && eTarget < MAX_CIV_PLAYERS
@@ -25952,10 +25952,10 @@ void CvDiplomacyAI::DoCityStateQuestAI()
 			}
 		}
 
-		if (IsCityStateQuestCurrent(pMinorAI, eMe, MINOR_CIV_QUEST_DENOUNCE_MAJOR))
+		if (IsCityStateQuestCurrent(pMinorAI, eMe, g_QuestTypeIDs.DENOUNCE_MAJOR))
 		{
-			PlayerTypes eTarget = (PlayerTypes)pMinorAI->GetQuestData1(eMe, MINOR_CIV_QUEST_DENOUNCE_MAJOR);
-			int iStart = pMinorAI->GetQuestStartTurn(eMe, MINOR_CIV_QUEST_DENOUNCE_MAJOR);
+			PlayerTypes eTarget = (PlayerTypes)pMinorAI->GetQuestData1(eMe, g_QuestTypeIDs.DENOUNCE_MAJOR);
+			int iStart = pMinorAI->GetQuestStartTurn(eMe, g_QuestTypeIDs.DENOUNCE_MAJOR);
 
 			if (iStart >= 0 && iTurn - iStart >= 5
 				&& eTarget >= 0 && eTarget < MAX_MAJOR_CIVS
@@ -25972,10 +25972,10 @@ void CvDiplomacyAI::DoCityStateQuestAI()
 		// DoCityStateAidPointAI may already have completed this quest with aid points (no influence
 		// cost, no bully record). In that case the ordinary bully must not run on top of it.
 		if (m_aiAidPointBullyTurn[eMinor] != iTurn
-			&& IsCityStateQuestCurrent(pMinorAI, eMe, MINOR_CIV_QUEST_BULLY_CITY_STATE))
+			&& IsCityStateQuestCurrent(pMinorAI, eMe, g_QuestTypeIDs.BULLY_CITY_STATE))
 		{
-			PlayerTypes eTargetMinor = (PlayerTypes)pMinorAI->GetQuestData1(eMe, MINOR_CIV_QUEST_BULLY_CITY_STATE);
-			int iStart = pMinorAI->GetQuestStartTurn(eMe, MINOR_CIV_QUEST_BULLY_CITY_STATE);
+			PlayerTypes eTargetMinor = (PlayerTypes)pMinorAI->GetQuestData1(eMe, g_QuestTypeIDs.BULLY_CITY_STATE);
+			int iStart = pMinorAI->GetQuestStartTurn(eMe, g_QuestTypeIDs.BULLY_CITY_STATE);
 
 			if (iStart >= 0 && iTurn - iStart >= 5
 				&& eTargetMinor >= MAX_MAJOR_CIVS && eTargetMinor < MAX_CIV_PLAYERS)
@@ -26035,9 +26035,9 @@ void CvDiplomacyAI::DoCityStateQuestAI()
 		}
 
 		// 3) Disconnect trade route: cut it right away and keep it cut next turn
-		if (IsCityStateQuestCurrent(pMinorAI, eMe, MINOR_CIV_QUEST_DISCONNECT_TRADE_ROUTE))
+		if (IsCityStateQuestCurrent(pMinorAI, eMe, g_QuestTypeIDs.DISCONNECT_TRADE_ROUTE))
 		{
-			PlayerTypes eTargetMinor = (PlayerTypes)pMinorAI->GetQuestData1(eMe, MINOR_CIV_QUEST_DISCONNECT_TRADE_ROUTE);
+			PlayerTypes eTargetMinor = (PlayerTypes)pMinorAI->GetQuestData1(eMe, g_QuestTypeIDs.DISCONNECT_TRADE_ROUTE);
 
 			if (eTargetMinor >= MAX_MAJOR_CIVS && eTargetMinor < MAX_CIV_PLAYERS)
 			{
@@ -26058,29 +26058,29 @@ void CvDiplomacyAI::DoCityStateQuestAI()
 //	--------------------------------------------------------------------------------
 
 /// Quests whose outcome does not simply run out of time; a short deadline is not a failure signal.
-static bool IsCityStateQuestOutcomeTurnIndependent(MinorCivQuestTypes eQuest)
+static bool IsCityStateQuestOutcomeTurnIndependent(QuestTypes eQuest)
 {
-	switch(eQuest)
+	switch(GetQuestBehavior(eQuest))
 	{
-	case MINOR_CIV_QUEST_CONTEST_CULTURE:
-	case MINOR_CIV_QUEST_CONTEST_FAITH:
-	case MINOR_CIV_QUEST_CONTEST_TECHS:
-	case MINOR_CIV_QUEST_CONTEST_WORLD_WONDERS:
-	case MINOR_CIV_QUEST_CONTEST_CONVERTS:
-	case MINOR_CIV_QUEST_CONTEST_GREAT_PEOPLE:
-	case MINOR_CIV_QUEST_CONTEST_CITIES_FOUNDED:
-	case MINOR_CIV_QUEST_CONTEST_CITIES_CAPTURED:
-	case MINOR_CIV_QUEST_KILL_CAMP:
-	case MINOR_CIV_QUEST_SPREAD_RELIGION:
-	case MINOR_CIV_QUEST_TRADE_ROUTE:
+	case QB_CONTEST_CULTURE:
+	case QB_CONTEST_FAITH:
+	case QB_CONTEST_TECHS:
+	case QB_CONTEST_WORLD_WONDERS:
+	case QB_CONTEST_CONVERTS:
+	case QB_CONTEST_GREAT_PEOPLE:
+	case QB_CONTEST_CITIES_FOUNDED:
+	case QB_CONTEST_CITIES_CAPTURED:
+	case QB_KILL_CAMP:
+	case QB_SPREAD_RELIGION:
+	case QB_TRADE_ROUTE:
 	// Quests with a progress bar or an instantaneous trigger: a short deadline does not prove
 	// failure, so they must never be rerolled just because the timer looks low.
-	case MINOR_CIV_QUEST_RESEARCH_TECH:
-	case MINOR_CIV_QUEST_CONSTRUCT_WONDER:
-	case MINOR_CIV_QUEST_CONSTRUCT_NATIONAL_WONDER:
-	case MINOR_CIV_QUEST_SPREAD_BUILDING:
-	case MINOR_CIV_QUEST_GREAT_PERSON:
-	case MINOR_CIV_QUEST_CONNECT_RESOURCE:
+	case QB_RESEARCH_TECH:
+	case QB_CONSTRUCT_WONDER:
+	case QB_CONSTRUCT_NATIONAL_WONDER:
+	case QB_SPREAD_BUILDING:
+	case QB_GREAT_PERSON:
+	case QB_CONNECT_RESOURCE:
 		return true;
 	default:
 		return false;
@@ -26089,7 +26089,7 @@ static bool IsCityStateQuestOutcomeTurnIndependent(MinorCivQuestTypes eQuest)
 
 /// Is this personal quest provably impossible to finish? Only the strong signals of requirement
 /// 2.2 count, so a quest that is merely progressing slowly is never thrown away.
-bool CvDiplomacyAI::IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, MinorCivQuestTypes eQuest)
+bool CvDiplomacyAI::IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, QuestTypes eQuest)
 {
 	if (pMinorAI == NULL)
 		return false;
@@ -26097,13 +26097,13 @@ bool CvDiplomacyAI::IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTyp
 	const int iTurn = GC.getGame().getGameTurn();
 	const int iData1 = pMinorAI->GetQuestData1(ePlayer, eQuest);
 
-	switch(eQuest)
+	switch(GetQuestBehavior(eQuest))
 	{
-	case MINOR_CIV_QUEST_DECLARE_WAR:
-	case MINOR_CIV_QUEST_DENOUNCE_MAJOR:
-	case MINOR_CIV_QUEST_KILL_CITY_STATE:
-	case MINOR_CIV_QUEST_BULLY_CITY_STATE:
-	case MINOR_CIV_QUEST_CAPTURE_ORIGINAL_CAPITAL:
+	case QB_DECLARE_WAR:
+	case QB_DENOUNCE_MAJOR:
+	case QB_KILL_CITY_STATE:
+	case QB_BULLY_CITY_STATE:
+	case QB_CAPTURE_ORIGINAL_CAPITAL:
 	{
 		// Target gone or off-limits: the quest can never complete
 		if (iData1 < 0 || iData1 >= MAX_CIV_PLAYERS)
@@ -26119,9 +26119,9 @@ bool CvDiplomacyAI::IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTyp
 		break;
 	}
 
-	case MINOR_CIV_QUEST_FIND_CITY_STATE:
-	case MINOR_CIV_QUEST_FIND_PLAYER:
-	case MINOR_CIV_QUEST_DISCONNECT_TRADE_ROUTE:
+	case QB_FIND_CITY_STATE:
+	case QB_FIND_PLAYER:
+	case QB_DISCONNECT_TRADE_ROUTE:
 	{
 		// Discovery and trade-route quests only need a living target; being friendly with it
 		// does not block them, so the exemption check must not apply here.
@@ -26134,7 +26134,7 @@ bool CvDiplomacyAI::IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTyp
 		break;
 	}
 
-	case MINOR_CIV_QUEST_CONSTRUCT_WONDER:
+	case QB_CONSTRUCT_WONDER:
 	{
 		BuildingTypes eBuilding = (BuildingTypes)iData1;
 		if (eBuilding < 0 || eBuilding >= GC.getNumBuildingInfos())
@@ -26153,7 +26153,7 @@ bool CvDiplomacyAI::IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTyp
 		break;
 	}
 
-	case MINOR_CIV_QUEST_RESEARCH_TECH:
+	case QB_RESEARCH_TECH:
 	{
 		TechTypes eTech = (TechTypes)iData1;
 		if (eTech < 0 || eTech >= GC.getNumTechInfos())
@@ -26166,7 +26166,7 @@ bool CvDiplomacyAI::IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTyp
 		break;
 	}
 
-	case MINOR_CIV_QUEST_GREAT_PERSON:
+	case QB_GREAT_PERSON:
 	{
 		UnitTypes eUnit = (UnitTypes)iData1;
 		if (eUnit < 0 || eUnit >= GC.getNumUnitInfos())
@@ -26188,7 +26188,7 @@ bool CvDiplomacyAI::IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTyp
 }
 
 /// Will this AI actively work on the quest on its own, without spending aid points?
-bool CvDiplomacyAI::WillCityStateQuestBeDoneByAI(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, MinorCivQuestTypes eQuest)
+bool CvDiplomacyAI::WillCityStateQuestBeDoneByAI(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, QuestTypes eQuest)
 {
 	if (pMinorAI == NULL)
 		return false;
@@ -26198,10 +26198,10 @@ bool CvDiplomacyAI::WillCityStateQuestBeDoneByAI(CvMinorCivAI* pMinorAI, PlayerT
 	const int iStart = pMinorAI->GetQuestStartTurn(ePlayer, eQuest);
 	const bool bMature = (iStart >= 0 && iTurn - iStart >= 5);
 
-	switch(eQuest)
+	switch(GetQuestBehavior(eQuest))
 	{
-	case MINOR_CIV_QUEST_DECLARE_WAR:
-	case MINOR_CIV_QUEST_DENOUNCE_MAJOR:
+	case QB_DECLARE_WAR:
+	case QB_DENOUNCE_MAJOR:
 	{
 		PlayerTypes eTarget = (PlayerTypes)iData1;
 		if (eTarget < 0 || eTarget >= MAX_CIV_PLAYERS)
@@ -26217,7 +26217,7 @@ bool CvDiplomacyAI::WillCityStateQuestBeDoneByAI(CvMinorCivAI* pMinorAI, PlayerT
 		return bMature && IsPreparingAttackOnPlayer(eTarget);
 	}
 
-	case MINOR_CIV_QUEST_BULLY_CITY_STATE:
+	case QB_BULLY_CITY_STATE:
 	{
 		PlayerTypes eTarget = (PlayerTypes)iData1;
 		if (eTarget < MAX_MAJOR_CIVS || eTarget >= MAX_CIV_PLAYERS)
@@ -26235,8 +26235,8 @@ bool CvDiplomacyAI::WillCityStateQuestBeDoneByAI(CvMinorCivAI* pMinorAI, PlayerT
 		return pTargetAI->CanMajorBullyGold(ePlayer) || pTargetAI->CanMajorBullyUnit(ePlayer);
 	}
 
-	case MINOR_CIV_QUEST_GIVE_GOLD:
-	case MINOR_CIV_QUEST_DONATE_GOLD:
+	case QB_GIVE_GOLD:
+	case QB_DONATE_GOLD:
 	{
 		// Same reserve rule as DoCityStateQuestGoldDonation
 		int iGold = m_pPlayer->GetTreasury()->GetGold();
@@ -26245,13 +26245,13 @@ bool CvDiplomacyAI::WillCityStateQuestBeDoneByAI(CvMinorCivAI* pMinorAI, PlayerT
 		if (iAvailable <= 0)
 			return false;
 
-		if (eQuest == MINOR_CIV_QUEST_GIVE_GOLD)
+		if (eQuest == g_QuestTypeIDs.GIVE_GOLD)
 			return (iAvailable / 2 >= GC.getMINOR_GOLD_GIFT_SMALL());
 
 		return true;
 	}
 
-	case MINOR_CIV_QUEST_DISCONNECT_TRADE_ROUTE:
+	case QB_DISCONNECT_TRADE_ROUTE:
 		// DoCityStateQuestAI cuts the routes and keeps them cut every turn
 		return true;
 
@@ -26269,9 +26269,9 @@ bool CvDiplomacyAI::HasRecentlyRerolledCityStateQuests(CvMinorCivAI* pMinorAI, P
 
 	bool bAnyQuest = false;
 
-	for (int iQuest = 0; iQuest < NUM_MINOR_CIV_QUEST_TYPES; iQuest++)
+	for (int iQuest = 0; iQuest < GC.getNumQuestInfos(); iQuest++)
 	{
-		MinorCivQuestTypes eQuest = (MinorCivQuestTypes)iQuest;
+		QuestTypes eQuest = (QuestTypes)iQuest;
 
 		if (!pMinorAI->IsPersonalQuest(eQuest))
 			continue;
@@ -26409,9 +26409,9 @@ int CvDiplomacyAI::GetAidPointReservedForMinor(PlayerTypes eMinor)
 		bool bImpossible = false;
 		bool bWillDo = false;
 
-		for (int iQuest = 0; iQuest < NUM_MINOR_CIV_QUEST_TYPES; iQuest++)
+		for (int iQuest = 0; iQuest < GC.getNumQuestInfos(); iQuest++)
 		{
-			MinorCivQuestTypes eQuest = (MinorCivQuestTypes)iQuest;
+			QuestTypes eQuest = (QuestTypes)iQuest;
 
 			if (!IsCityStateQuestCurrent(pMinorAI, eMe, eQuest))
 				continue;
@@ -26654,9 +26654,9 @@ void CvDiplomacyAI::DoAidPointRerollSpend(PlayerTypes eMajor, bool* pabPoolUsed)
 
 		// Needs at least one quest that is provably impossible
 		bool bImpossible = false;
-		for (int iQuest = 0; iQuest < NUM_MINOR_CIV_QUEST_TYPES && !bImpossible; iQuest++)
+		for (int iQuest = 0; iQuest < GC.getNumQuestInfos() && !bImpossible; iQuest++)
 		{
-			MinorCivQuestTypes eQuest = (MinorCivQuestTypes)iQuest;
+			QuestTypes eQuest = (QuestTypes)iQuest;
 
 			if (!pMinorAI->IsPersonalQuest(eQuest))
 				continue;
@@ -26673,9 +26673,9 @@ void CvDiplomacyAI::DoAidPointRerollSpend(PlayerTypes eMajor, bool* pabPoolUsed)
 
 		// ...and none that the AI would work on anyway
 		bool bWillDo = false;
-		for (int iQuest = 0; iQuest < NUM_MINOR_CIV_QUEST_TYPES && !bWillDo; iQuest++)
+		for (int iQuest = 0; iQuest < GC.getNumQuestInfos() && !bWillDo; iQuest++)
 		{
-			MinorCivQuestTypes eQuest = (MinorCivQuestTypes)iQuest;
+			QuestTypes eQuest = (QuestTypes)iQuest;
 
 			if (!IsCityStateQuestCurrent(pMinorAI, eMajor, eQuest))
 				continue;
@@ -26793,15 +26793,15 @@ void CvDiplomacyAI::DoAidPointBullySpend(PlayerTypes eMajor, bool* pabPoolUsed)
 		if (pPublisherAI == NULL)
 			continue;
 
-		if (!IsCityStateQuestCurrent(pPublisherAI, eMajor, MINOR_CIV_QUEST_BULLY_CITY_STATE))
+		if (!IsCityStateQuestCurrent(pPublisherAI, eMajor, g_QuestTypeIDs.BULLY_CITY_STATE))
 			continue;
 
 		// Same 5-turn maturity rule as the ordinary bully
-		const int iStart = pPublisherAI->GetQuestStartTurn(eMajor, MINOR_CIV_QUEST_BULLY_CITY_STATE);
+		const int iStart = pPublisherAI->GetQuestStartTurn(eMajor, g_QuestTypeIDs.BULLY_CITY_STATE);
 		if (iStart < 0 || iTurn - iStart < 5)
 			continue;
 
-		PlayerTypes eTarget = (PlayerTypes)pPublisherAI->GetQuestData1(eMajor, MINOR_CIV_QUEST_BULLY_CITY_STATE);
+		PlayerTypes eTarget = (PlayerTypes)pPublisherAI->GetQuestData1(eMajor, g_QuestTypeIDs.BULLY_CITY_STATE);
 		if (eTarget < MAX_MAJOR_CIVS || eTarget >= MAX_CIV_PLAYERS)
 			continue;
 
@@ -27592,7 +27592,7 @@ void CvDiplomacyAI::LogMinorCivBullyUnit(PlayerTypes eMinor, int iOldFriendshipT
 }
 
 /// A quest was given to us, so log it
-void CvDiplomacyAI::LogMinorCivQuestReceived(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, MinorCivQuestTypes eType)
+void CvDiplomacyAI::LogMinorCivQuestReceived(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, QuestTypes eType)
 {
 	if(GC.getLogging() && GC.getAILogging())
 	{
@@ -27652,7 +27652,7 @@ void CvDiplomacyAI::LogMinorCivQuestReceived(PlayerTypes eMinor, int iOldFriends
 }
 
 /// We finished a quest! Now log it
-void CvDiplomacyAI::LogMinorCivQuestFinished(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, MinorCivQuestTypes eType)
+void CvDiplomacyAI::LogMinorCivQuestFinished(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, QuestTypes eType)
 {
 	if(GC.getLogging() && GC.getAILogging())
 	{
@@ -27712,7 +27712,7 @@ void CvDiplomacyAI::LogMinorCivQuestFinished(PlayerTypes eMinor, int iOldFriends
 }
 
 /// A quest became obsolete and was cancelled, so log it
-void CvDiplomacyAI::LogMinorCivQuestCancelled(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, MinorCivQuestTypes eType)
+void CvDiplomacyAI::LogMinorCivQuestCancelled(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, QuestTypes eType)
 {
 	if(GC.getLogging() && GC.getAILogging())
 	{
@@ -29898,64 +29898,64 @@ void CvDiplomacyAI::LogMinorCivApproach(CvString& strString, MinorCivApproachTyp
 }
 
 /// Log a quest from a Minor
-void CvDiplomacyAI::LogMinorCivQuestType(CvString& strString, MinorCivQuestTypes eQuestType)
+void CvDiplomacyAI::LogMinorCivQuestType(CvString& strString, QuestTypes eQuestType)
 {
 	CvString strTemp;
 
-	switch(eQuestType)
+	switch(GetQuestBehavior(eQuestType))
 	{
-	case MINOR_CIV_QUEST_ROUTE:
+	case QB_ROUTE:
 		strTemp.Format("Route");
 		break;
-	case MINOR_CIV_QUEST_KILL_CAMP:
+	case QB_KILL_CAMP:
 		strTemp.Format("Kill Camp");
 		break;
-	case MINOR_CIV_QUEST_CONNECT_RESOURCE:
+	case QB_CONNECT_RESOURCE:
 		strTemp.Format("Connect Resource");
 		break;
-	case MINOR_CIV_QUEST_CONSTRUCT_WONDER:
+	case QB_CONSTRUCT_WONDER:
 		strTemp.Format("Construct Wonder");
 		break;
-	case MINOR_CIV_QUEST_GREAT_PERSON:
+	case QB_GREAT_PERSON:
 		strTemp.Format("Great Person");
 		break;
-	case MINOR_CIV_QUEST_KILL_CITY_STATE:
+	case QB_KILL_CITY_STATE:
 		strTemp.Format("Kill City State");
 		break;
-	case MINOR_CIV_QUEST_FIND_PLAYER:
+	case QB_FIND_PLAYER:
 		strTemp.Format("Find Player");
 		break;
-	case MINOR_CIV_QUEST_FIND_NATURAL_WONDER:
+	case QB_FIND_NATURAL_WONDER:
 		strTemp.Format("Find Natural Wonder");
 		break;
-	case MINOR_CIV_QUEST_GIVE_GOLD:
+	case QB_GIVE_GOLD:
 		strTemp.Format("Give Gold");
 		break;
-	case MINOR_CIV_QUEST_PLEDGE_TO_PROTECT:
+	case QB_PLEDGE_TO_PROTECT:
 		strTemp.Format("Pledge to Protect");
 		break;
-	case MINOR_CIV_QUEST_CONTEST_CULTURE:
+	case QB_CONTEST_CULTURE:
 		strTemp.Format("Contest Culture");
 		break;
-	case MINOR_CIV_QUEST_CONTEST_FAITH:
+	case QB_CONTEST_FAITH:
 		strTemp.Format("Contest Faith");
 		break;
-	case MINOR_CIV_QUEST_CONTEST_TECHS:
+	case QB_CONTEST_TECHS:
 		strTemp.Format("Contest Techs");
 		break;
-	case MINOR_CIV_QUEST_INVEST:
+	case QB_INVEST:
 		strTemp.Format("Invest");
 		break;
-	case MINOR_CIV_QUEST_BULLY_CITY_STATE:
+	case QB_BULLY_CITY_STATE:
 		strTemp.Format("Bully City-State");
 		break;
-	case MINOR_CIV_QUEST_DENOUNCE_MAJOR:
+	case QB_DENOUNCE_MAJOR:
 		strTemp.Format("Denounce Major");
 		break;
-	case MINOR_CIV_QUEST_SPREAD_RELIGION:
+	case QB_SPREAD_RELIGION:
 		strTemp.Format("Spread Religion");
 		break;
-	case MINOR_CIV_QUEST_TRADE_ROUTE:
+	case QB_TRADE_ROUTE:
 		strTemp.Format("Trade Route");
 		break;
 	default:

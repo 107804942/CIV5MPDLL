@@ -1138,7 +1138,7 @@ void CvUnit::initWithNameOffset(int iID, UnitTypes eUnit, int iNameOffset, UnitA
 			if(GET_PLAYER(eMinor).isAlive())
 			{
 				// Does this Minor want us to spawn a Unit?
-				GET_PLAYER(eMinor).GetMinorCivAI()->DoTestActiveQuestsForPlayer(getOwner(), /*bTestComplete*/ true, /*bTestObsolete*/ false, MINOR_CIV_QUEST_GREAT_PERSON);
+				GET_PLAYER(eMinor).GetMinorCivAI()->DoTestActiveQuestsForPlayer(getOwner(), /*bTestComplete*/ true, /*bTestObsolete*/ false, g_QuestTypeIDs.GREAT_PERSON);
 			}
 		}
 	}
@@ -11850,7 +11850,7 @@ int CvUnit::GetConversionStrength() const
 			CvPlayer& pToPlayer = GET_PLAYER(eToPlayer);
 			int iCityModifier = pCity->GetConversionModifier();
 			
-			if (pToPlayer.isMinorCiv() && pToPlayer.GetMinorCivAI()->IsActiveQuestForPlayer(eFromPlayer, MINOR_CIV_QUEST_SPREAD_RELIGION)) {
+			if (pToPlayer.isMinorCiv() && pToPlayer.GetMinorCivAI()->IsActiveQuestForPlayer(eFromPlayer, g_QuestTypeIDs.SPREAD_RELIGION)) {
 				// The City State actively wants this religion
 				iCityModifier *= -1;
 			}
@@ -22074,7 +22074,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 									continue;
 
 								CvMinorCivAI* pMinorCivAI = minorPlayer.GetMinorCivAI();
-								pMinorCivAI->DoTestActiveQuestsForPlayer(getOwner(), /*bTestComplete*/ true, /*bTestObsolete*/ false, MINOR_CIV_QUEST_KILL_CAMP);
+								pMinorCivAI->DoTestActiveQuestsForPlayer(getOwner(), /*bTestComplete*/ true, /*bTestObsolete*/ false, g_QuestTypeIDs.KILL_CAMP);
 							}
 						}
 

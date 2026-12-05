@@ -164,6 +164,9 @@ bool CvDllDatabaseUtility::CacheGameDatabaseData()
 
 	bSuccess &= LoadGlobalDefines();
 	bSuccess &= PrefetchGameData();
+
+	// Quest type IDs / behaviors: the Quests table is loaded by PrefetchGameData above
+	CvQuestTypeIDsInit();
 	bSuccess &= UpdatePlayableCivilizationCounts();
 
 	CvTypes::AcquireTypes(DB);

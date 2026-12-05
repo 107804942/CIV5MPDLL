@@ -80,6 +80,16 @@ bool CvQuestInfo::isContest() const
 	return m_bContest;
 }
 
+bool CvQuestInfo::isOnlyBeforeFirstGlobal() const
+{
+	return m_bOnlyBeforeFirstGlobal;
+}
+
+CvString CvQuestInfo::getDisabledOnOption() const
+{
+	return m_strDisabledOnOption;
+}
+
 int CvQuestInfo::getMinPlayers() const
 {
 	return m_iMinPlayers;
@@ -215,6 +225,16 @@ CvString CvQuestInfo::getCancelMessage() const
 	return m_strCancelMessage;
 }
 
+CvString CvQuestInfo::getMetric() const
+{
+	return m_strMetric;
+}
+
+CvString CvQuestInfo::getRequiredTrait() const
+{
+	return m_strRequiredTrait;
+}
+
 bool CvQuestInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility& kUtility)
 {
 	if(!CvBaseInfo::CacheResults(kResults, kUtility))
@@ -225,6 +245,7 @@ bool CvQuestInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility& k
 	m_bGlobal = kResults.GetBool("Global");
 	m_bRevokeOnBully = kResults.GetBool("RevokeOnBully");
 	m_bContest = kResults.GetBool("Contest");
+	m_bOnlyBeforeFirstGlobal = kResults.GetBool("OnlyBeforeFirstGlobal");
 	m_iMinPlayers = kResults.GetInt("MinPlayers");
 	m_iDuration = kResults.GetInt("Duration");
 	m_iFriendship = kResults.GetInt("Friendship");
@@ -253,6 +274,8 @@ bool CvQuestInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility& k
 	m_strFinishMessage = kResults.GetText("FinishMessage");
 	m_strCancelSummary = kResults.GetText("CancelSummary");
 	m_strCancelMessage = kResults.GetText("CancelMessage");
+	m_strMetric = kResults.GetText("Metric");
+	m_strRequiredTrait = kResults.GetText("RequiredTrait");
 
 	return true;
 }

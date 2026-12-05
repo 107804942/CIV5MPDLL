@@ -2518,7 +2518,7 @@ int RouteValid(CvAStarNode* parent, CvAStarNode* node, int data, const void* poi
 				return FALSE;
 			}
 
-			if(!GET_PLAYER(eMinorPlayer).GetMinorCivAI()->IsActiveQuestForPlayer(eMajorPlayer, MINOR_CIV_QUEST_ROUTE))
+			if(!GET_PLAYER(eMinorPlayer).GetMinorCivAI()->IsActiveQuestForPlayer(eMajorPlayer, g_QuestTypeIDs.ROUTE))
 			{
 				return FALSE;
 			}
@@ -2777,7 +2777,7 @@ int BuildRouteValid(CvAStarNode* parent, CvAStarNode* node, int data, const void
 			return FALSE;
 		}
 
-		if(!GET_PLAYER(eMinorPlayer).GetMinorCivAI()->IsActiveQuestForPlayer(eMajorPlayer, MINOR_CIV_QUEST_ROUTE))
+		if(!GET_PLAYER(eMinorPlayer).GetMinorCivAI()->IsActiveQuestForPlayer(eMajorPlayer, g_QuestTypeIDs.ROUTE))
 		{
 			return FALSE;
 		}

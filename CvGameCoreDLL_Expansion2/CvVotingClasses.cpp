@@ -10971,16 +10971,16 @@ int CvLeagueAI::ScoreVoteChoiceYesNo(CvProposal* pProposal, int iChoice, bool bE
 				if (pMinorAI == NULL)
 					continue;
 
-				if (!pMinorAI->IsActiveQuestForPlayer(eMe, MINOR_CIV_QUEST_LEAGUE_SANCTION))
+				if (!pMinorAI->IsActiveQuestForPlayer(eMe, g_QuestTypeIDs.LEAGUE_SANCTION))
 					continue;
 
-				if (pMinorAI->IsQuestExpired(eMe, MINOR_CIV_QUEST_LEAGUE_SANCTION))
+				if (pMinorAI->IsQuestExpired(eMe, g_QuestTypeIDs.LEAGUE_SANCTION))
 					continue;
 
 				if (!GetPlayer()->GetDiplomacyAI()->IsCityStateInQuestFocus(eMinor, GetPlayer()->GetDiplomacyAI()->GetCityStateQuestFocusCount()))
 					continue;
 
-				if ((PlayerTypes)pMinorAI->GetQuestData1(eMe, MINOR_CIV_QUEST_LEAGUE_SANCTION) != eTargetPlayer)
+				if ((PlayerTypes)pMinorAI->GetQuestData1(eMe, g_QuestTypeIDs.LEAGUE_SANCTION) != eTargetPlayer)
 					continue;
 
 				// Sanctioning a player is a hostile act: only vote for it against someone we
@@ -10991,7 +10991,7 @@ int CvLeagueAI::ScoreVoteChoiceYesNo(CvProposal* pProposal, int iChoice, bool bE
 				if (!GetPlayer()->GetDiplomacyAI()->IsPreparingAttackOnPlayer(eTargetPlayer))
 					continue;
 
-				int iStart = pMinorAI->GetQuestStartTurn(eMe, MINOR_CIV_QUEST_LEAGUE_SANCTION);
+				int iStart = pMinorAI->GetQuestStartTurn(eMe, g_QuestTypeIDs.LEAGUE_SANCTION);
 				if (iStart < 0 || iTurn - iStart < 5)
 					continue;
 
@@ -11301,18 +11301,18 @@ int CvLeagueAI::ScoreProposal(CvLeague* pLeague, ResolutionTypes eResolution, in
 				if (pMinorAI == NULL)
 					continue;
 
-				if (!pMinorAI->IsActiveQuestForPlayer(eMe, MINOR_CIV_QUEST_LEAGUE_SANCTION))
+				if (!pMinorAI->IsActiveQuestForPlayer(eMe, g_QuestTypeIDs.LEAGUE_SANCTION))
 					continue;
 
 				if (!GetPlayer()->GetDiplomacyAI()->IsCityStateInQuestFocus(eMinor, GetPlayer()->GetDiplomacyAI()->GetCityStateQuestFocusCount()))
 					continue;
 
-				if ((PlayerTypes)pMinorAI->GetQuestData1(eMe, MINOR_CIV_QUEST_LEAGUE_SANCTION) != (PlayerTypes)iChoice)
+				if ((PlayerTypes)pMinorAI->GetQuestData1(eMe, g_QuestTypeIDs.LEAGUE_SANCTION) != (PlayerTypes)iChoice)
 					continue;
 
 				int iQuestTurn = GC.getGame().getGameTurn();
 
-				if (pMinorAI->IsQuestExpired(eMe, MINOR_CIV_QUEST_LEAGUE_SANCTION))
+				if (pMinorAI->IsQuestExpired(eMe, g_QuestTypeIDs.LEAGUE_SANCTION))
 					continue;
 
 				// Sanctioning a player is a hostile act: only propose it against someone we
@@ -11323,7 +11323,7 @@ int CvLeagueAI::ScoreProposal(CvLeague* pLeague, ResolutionTypes eResolution, in
 				if (!GetPlayer()->GetDiplomacyAI()->IsPreparingAttackOnPlayer((PlayerTypes)iChoice))
 					continue;
 
-				int iStart = pMinorAI->GetQuestStartTurn(eMe, MINOR_CIV_QUEST_LEAGUE_SANCTION);
+				int iStart = pMinorAI->GetQuestStartTurn(eMe, g_QuestTypeIDs.LEAGUE_SANCTION);
 				if (iStart < 0 || iQuestTurn - iStart < 5)
 					continue;
 
