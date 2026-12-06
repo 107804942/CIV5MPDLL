@@ -54,6 +54,11 @@ CvLuaPlayer::lRaze();
 CvLuaCity::lKill();
 ``` 
 And all the lua methods prefixed with ***lSet***, ***lChange*** belongning to class **CvLuaUnit**, **CvLuaCity**, **CvLuaTeam**, **CvLuaTeamTech**,  **CvLuaPlot**, **CvLuaPlayer**, **CvLuaMap**, **CvLuaGame**.   
-Currently you can pass ***LUA_TNUMBER***, ***LUA_TSTRING***, ***LUA_TBOOLEAN***, ***LUA_TNILL*** and lua game instances ***unit***, ***player***, ***team***, ***plot***, ***city***, ***teamTech*** which are actually ***LUA_TTABLE*** as arguments to invoke **SendAndExecuteLuaFunction**.   
+Currently you can pass ***LUA_TNUMBER***, ***LUA_TSTRING***, ***LUA_TBOOLEAN***, ***LUA_TNILL*** and lua game instances ***unit***, ***player***, ***team***, ***plot***, ***city***, ***teamTech*** which are actually ***LUA_TTABLE*** as arguments to invoke **SendAndExecuteLuaFunction**.
 
- 
+# Licence
+This repository mixes code under several licences — see [LICENSE](LICENSE) for the exact split.
+
+- **32-bit DLL and mods** (the default tree): based on whoward69's [DLL - Various Mod Components](https://github.com/whoward69/DLL-VMC) v97, used under his terms: free to use, modify and redistribute with credit to whoward69 and the MPDLL / Super Power team, and no financial gain.
+- **`sp64/`** (the 64-bit patch): GPL-3.0 with the GPLv3 §7 additional permission in [`sp64/LICENSE`](sp64/LICENSE).
+- **Firaxis / Take-Two code**: the Civilization V SDK and the original game sources stay under their own terms and are not licensed by this repository.
