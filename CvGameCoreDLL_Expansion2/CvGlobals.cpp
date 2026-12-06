@@ -3474,7 +3474,7 @@ CvMinorCivInfo* CvGlobals::getMinorCivInfo(MinorCivTypes eMinorCivNum)
 #if defined(MOD_EVENTS_QUESTS)
 int CvGlobals::getNumQuestInfos()
 {
-	return MOD_EVENTS_QUESTS ? m_paQuestInfo.size() : NUM_MINOR_CIV_QUEST_TYPES;
+	return MOD_EVENTS_QUESTS ? (int)m_paQuestInfo.size() : 0;
 }
 
 std::vector<CvQuestInfo*>& CvGlobals::getQuestInfo()
@@ -3482,7 +3482,7 @@ std::vector<CvQuestInfo*>& CvGlobals::getQuestInfo()
 	return m_paQuestInfo;
 }
 
-CvQuestInfo* CvGlobals::getQuestInfo(/*MinorCivQuestTypes*/ int eQuestNum)
+CvQuestInfo* CvGlobals::getQuestInfo(/*QuestTypes*/ int eQuestNum)
 {
 	if (MOD_EVENTS_QUESTS) {
 		CvAssert(eQuestNum > -1);

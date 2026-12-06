@@ -388,7 +388,7 @@ public:
 #if defined(MOD_EVENTS_QUESTS)
 	int getNumQuestInfos();
 	std::vector<CvQuestInfo*>& getQuestInfo();
-	CvQuestInfo* getQuestInfo(/*MinorCivQuestTypes*/ int eQuestNum);
+	CvQuestInfo* getQuestInfo(/*QuestTypes*/ int eQuestNum);
 #endif
 
 	int getNumLeaderHeadInfos();

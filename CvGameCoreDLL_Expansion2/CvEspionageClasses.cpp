@@ -5383,8 +5383,8 @@ void CvEspionageAI::DoTurn()
 
 			PlayerTypes eMe = m_pPlayer->GetID();
 
-			bool bQuestActive = pMinorAI->IsActiveQuestForPlayer(eMe, MINOR_CIV_QUEST_RIG_ELECTION)
-				&& !pMinorAI->IsQuestExpired(eMe, MINOR_CIV_QUEST_RIG_ELECTION);
+			bool bQuestActive = pMinorAI->IsActiveQuestForPlayer(eMe, g_QuestTypeIDs.RIG_ELECTION)
+				&& !pMinorAI->IsQuestExpired(eMe, g_QuestTypeIDs.RIG_ELECTION);
 
 			CvCity* pCapital = GET_PLAYER(eMinor).getCapitalCity();
 			if (pCapital == NULL)

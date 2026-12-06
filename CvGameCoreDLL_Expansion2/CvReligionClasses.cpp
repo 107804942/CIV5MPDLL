@@ -2668,7 +2668,7 @@ int CvGameReligions::GetAdjacentCityReligiousPressure (ReligionTypes eReligion, 
 			CvPlayer& pToPlayer = GET_PLAYER(eToPlayer);
 			int iCityModifier = pToCity->GetConversionModifier();
 			
-			if (pToPlayer.isMinorCiv() && pToPlayer.GetMinorCivAI()->IsActiveQuestForPlayer(eFromPlayer, MINOR_CIV_QUEST_SPREAD_RELIGION)) {
+			if (pToPlayer.isMinorCiv() && pToPlayer.GetMinorCivAI()->IsActiveQuestForPlayer(eFromPlayer, g_QuestTypeIDs.SPREAD_RELIGION)) {
 				// The City State actively wants this religion
 				iCityModifier *= -1;
 			}

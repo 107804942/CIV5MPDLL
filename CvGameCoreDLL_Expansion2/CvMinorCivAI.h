@@ -48,58 +48,129 @@ enum MinorCivPersonalityTypes
 FDataStream& operator<<(FDataStream&, const MinorCivPersonalityTypes&);
 FDataStream& operator>>(FDataStream&, MinorCivPersonalityTypes&);
 
-enum MinorCivQuestTypes
+// =====================================================================
+// City-state quest types are fully database driven (autoincrement ID in Quests); no ID enum.
+//   QuestTypes      -- quest type = database row ID
+//   QuestBehaviors  -- quest behavior (semantic dispatch, independent of ID)
+//   g_QuestTypeIDs  -- IDs resolved from the Type strings at startup
+// =====================================================================
+typedef int QuestTypes;
+
+#define NO_QUEST_TYPE (-1)
+#define MAX_QUEST_TYPES (64)
+
+enum QuestBehaviors
 {
-    NO_MINOR_CIV_QUEST_TYPE = -1,
-
-    MINOR_CIV_QUEST_ROUTE,
-    MINOR_CIV_QUEST_KILL_CAMP,
-    MINOR_CIV_QUEST_CONNECT_RESOURCE,
-    MINOR_CIV_QUEST_CONSTRUCT_WONDER,
-    MINOR_CIV_QUEST_GREAT_PERSON,
-    MINOR_CIV_QUEST_KILL_CITY_STATE,
-    MINOR_CIV_QUEST_FIND_PLAYER,
-    MINOR_CIV_QUEST_FIND_NATURAL_WONDER,
-    MINOR_CIV_QUEST_GIVE_GOLD,
-    MINOR_CIV_QUEST_PLEDGE_TO_PROTECT,
-    MINOR_CIV_QUEST_CONTEST_CULTURE,
-    MINOR_CIV_QUEST_CONTEST_FAITH,
-    MINOR_CIV_QUEST_CONTEST_TECHS,
-    MINOR_CIV_QUEST_INVEST,
-    MINOR_CIV_QUEST_BULLY_CITY_STATE,
-    MINOR_CIV_QUEST_DENOUNCE_MAJOR,
-    MINOR_CIV_QUEST_SPREAD_RELIGION,
-	MINOR_CIV_QUEST_TRADE_ROUTE,
-
-	// SP extended quests - the ID values MUST match the rows in the Quests table
-	MINOR_CIV_QUEST_RESEARCH_TECH,
-	MINOR_CIV_QUEST_CONSTRUCT_NATIONAL_WONDER,
-	MINOR_CIV_QUEST_SPREAD_BUILDING,
-	MINOR_CIV_QUEST_FIND_CITY_STATE,
-	MINOR_CIV_QUEST_DISCONNECT_TRADE_ROUTE,
-	MINOR_CIV_QUEST_BECOME_ALLY,
-	MINOR_CIV_QUEST_RIG_ELECTION,
-	MINOR_CIV_QUEST_DECLARE_WAR,
-	MINOR_CIV_QUEST_CAPTURE_ORIGINAL_CAPITAL,
-	MINOR_CIV_QUEST_LEAGUE_PROTECT_CITY_STATE,
-	MINOR_CIV_QUEST_LEAGUE_SANCTION,
-	MINOR_CIV_QUEST_LEAGUE_REPEAL_EMBARGO,
-	MINOR_CIV_QUEST_DONATE_GOLD,
-	MINOR_CIV_QUEST_RESEARCH_AGREEMENT,
-
-	// SP contest quests - the ID values MUST match the rows in the Quests table
-	MINOR_CIV_QUEST_CONTEST_WORLD_WONDERS,
-	MINOR_CIV_QUEST_CONTEST_CONVERTS,
-	MINOR_CIV_QUEST_CONTEST_GREAT_PEOPLE,
-	MINOR_CIV_QUEST_CONTEST_CITIES_FOUNDED,
-	MINOR_CIV_QUEST_CONTEST_CITIES_CAPTURED,
-
-	MINOR_CIV_QUEST_TRADE_ROUTE_TO_CITY,
-
-	NUM_MINOR_CIV_QUEST_TYPES,
+	QB_NONE = 0,
+	QB_ROUTE,
+	QB_KILL_CAMP,
+	QB_CONNECT_RESOURCE,
+	QB_CONSTRUCT_WONDER,
+	QB_GREAT_PERSON,
+	QB_KILL_CITY_STATE,
+	QB_FIND_PLAYER,
+	QB_FIND_NATURAL_WONDER,
+	QB_GIVE_GOLD,
+	QB_PLEDGE_TO_PROTECT,
+	QB_CONTEST_CULTURE,
+	QB_CONTEST_FAITH,
+	QB_CONTEST_TECHS,
+	QB_INVEST,
+	QB_BULLY_CITY_STATE,
+	QB_DENOUNCE_MAJOR,
+	QB_SPREAD_RELIGION,
+	QB_TRADE_ROUTE,
+	QB_RESEARCH_TECH,
+	QB_CONSTRUCT_NATIONAL_WONDER,
+	QB_SPREAD_BUILDING,
+	QB_FIND_CITY_STATE,
+	QB_DISCONNECT_TRADE_ROUTE,
+	QB_BECOME_ALLY,
+	QB_RIG_ELECTION,
+	QB_DECLARE_WAR,
+	QB_CAPTURE_ORIGINAL_CAPITAL,
+	QB_LEAGUE_PROTECT_CITY_STATE,
+	QB_LEAGUE_SANCTION,
+	QB_LEAGUE_REPEAL_EMBARGO,
+	QB_DONATE_GOLD,
+	QB_RESEARCH_AGREEMENT,
+	QB_CONTEST_WORLD_WONDERS,
+	QB_CONTEST_CONVERTS,
+	QB_CONTEST_GREAT_PEOPLE,
+	QB_CONTEST_CITIES_FOUNDED,
+	QB_CONTEST_CITIES_CAPTURED,
+	QB_TRADE_ROUTE_TO_CITY
 };
-FDataStream& operator<<(FDataStream&, const MinorCivQuestTypes&);
-FDataStream& operator>>(FDataStream&, MinorCivQuestTypes&);
+
+struct CvQuestTypeIDs
+{
+	int ROUTE;
+	int KILL_CAMP;
+	int CONNECT_RESOURCE;
+	int CONSTRUCT_WONDER;
+	int GREAT_PERSON;
+	int KILL_CITY_STATE;
+	int FIND_PLAYER;
+	int FIND_NATURAL_WONDER;
+	int GIVE_GOLD;
+	int PLEDGE_TO_PROTECT;
+	int CONTEST_CULTURE;
+	int CONTEST_FAITH;
+	int CONTEST_TECHS;
+	int INVEST;
+	int BULLY_CITY_STATE;
+	int DENOUNCE_MAJOR;
+	int SPREAD_RELIGION;
+	int TRADE_ROUTE;
+	int RESEARCH_TECH;
+	int CONSTRUCT_NATIONAL_WONDER;
+	int SPREAD_BUILDING;
+	int FIND_CITY_STATE;
+	int DISCONNECT_TRADE_ROUTE;
+	int BECOME_ALLY;
+	int RIG_ELECTION;
+	int DECLARE_WAR;
+	int CAPTURE_ORIGINAL_CAPITAL;
+	int LEAGUE_PROTECT_CITY_STATE;
+	int LEAGUE_SANCTION;
+	int LEAGUE_REPEAL_EMBARGO;
+	int DONATE_GOLD;
+	int RESEARCH_AGREEMENT;
+	int CONTEST_WORLD_WONDERS;
+	int CONTEST_CONVERTS;
+	int CONTEST_GREAT_PEOPLE;
+	int CONTEST_CITIES_FOUNDED;
+	int CONTEST_CITIES_CAPTURED;
+	int TRADE_ROUTE_TO_CITY;
+};
+
+extern CvQuestTypeIDs g_QuestTypeIDs;
+
+// Called once the Quests table has been loaded (CvDllDatabaseUtility)
+void CvQuestTypeIDsInit();
+
+// Quest ID -> behavior; QB_NONE for unknown IDs
+QuestBehaviors GetQuestBehavior(QuestTypes eType);
+
+// ---------------------------------------------------------------------
+// Data-driven quests: the Metric column selects the contest score source
+// ---------------------------------------------------------------------
+enum QuestMetrics
+{
+	QM_NONE = 0,
+	QM_CULTURE,
+	QM_FAITH,
+	QM_TECHS,
+	QM_WORLD_WONDERS,
+	QM_CONVERTS,
+	QM_GREAT_PEOPLE,
+	QM_CITIES_FOUNDED,
+	QM_CITIES_CAPTURED,
+	QM_GOLD_GIFTED
+};
+
+QuestMetrics GetQuestMetric(QuestTypes eType);
+int QuestMetricCurrentValue(QuestMetrics eMetric, PlayerTypes ePlayer, PlayerTypes eMinor);
 
 
 typedef FStaticVector< PlayerTypes, MAX_PLAYERS, true, c_eCiv5GameplayDLL > CivsList;
@@ -126,13 +197,13 @@ public:
 	// Functions
 
 	CvMinorCivQuest();
-	CvMinorCivQuest(PlayerTypes eMinor, PlayerTypes eAssignedPlayer, MinorCivQuestTypes eType);
+	CvMinorCivQuest(PlayerTypes eMinor, PlayerTypes eAssignedPlayer, QuestTypes eType);
 
 	~CvMinorCivQuest();
 
 	PlayerTypes GetMinor() const;
 	PlayerTypes GetPlayerAssignedTo() const;
-	MinorCivQuestTypes GetType() const;
+	QuestTypes GetType() const;
 	int GetStartTurn() const;
 	int GetEndTurn() const;
 	int GetTurnsRemaining(int iCurrentTurn) const;
@@ -173,7 +244,7 @@ public:
 	// Public data
 	PlayerTypes m_eMinor;
 	PlayerTypes m_eAssignedPlayer;
-	MinorCivQuestTypes m_eType;
+	QuestTypes m_eType;
 	int m_iStartTurn;
 	int m_iData1;
 	int m_iData2;
@@ -317,42 +388,42 @@ public:
 	// dropped, used by the aid-point quest reroll so a reroll cannot return the old quests.
 	// iForcedDraw (optional, < 0 = off) supplies an already-drawn random value instead of pulling
 	// one from the shared stream, so the reroll can advance the stream by a fixed amount up front.
-	void DoTestStartPersonalQuest(PlayerTypes ePlayer, const std::vector<MinorCivQuestTypes>* pveExclude = NULL, int iForcedDraw = -1);
-	void AddQuestForPlayer(PlayerTypes ePlayer, MinorCivQuestTypes eType, int iStartTurn, PlayerTypes eForcedTarget = NO_PLAYER);
+	void DoTestStartPersonalQuest(PlayerTypes ePlayer, const std::vector<QuestTypes>* pveExclude = NULL, int iForcedDraw = -1);
+	void AddQuestForPlayer(PlayerTypes ePlayer, QuestTypes eType, int iStartTurn, PlayerTypes eForcedTarget = NO_PLAYER);
 	void AddQuestCopyForPlayer(PlayerTypes ePlayer, CvMinorCivQuest* pQuest);
 	void DoTestQuestsOnFirstContact(PlayerTypes eMajor);
 
 	void DoTestActiveQuests(bool bTestComplete, bool bTestObsolete);
-	void DoTestActiveQuestsForPlayer(PlayerTypes ePlayer, bool bTestComplete, bool bTestObsolete, MinorCivQuestTypes eSpecifyQuestType = NO_MINOR_CIV_QUEST_TYPE);
+	void DoTestActiveQuestsForPlayer(PlayerTypes ePlayer, bool bTestComplete, bool bTestObsolete, QuestTypes eSpecifyQuestType = NO_QUEST_TYPE);
 	void DoCompletedQuests();
 	WeightedCivsList CalculateFriendshipFromQuests();
-	void DoCompletedQuestsForPlayer(PlayerTypes ePlayer, MinorCivQuestTypes eSpecifyQuestType = NO_MINOR_CIV_QUEST_TYPE);
+	void DoCompletedQuestsForPlayer(PlayerTypes ePlayer, QuestTypes eSpecifyQuestType = NO_QUEST_TYPE);
 	void DoObsoleteQuests();
-	void DoObsoleteQuestsForPlayer(PlayerTypes ePlayer, MinorCivQuestTypes eSpecifyQuestType = NO_MINOR_CIV_QUEST_TYPE);
+	void DoObsoleteQuestsForPlayer(PlayerTypes ePlayer, QuestTypes eSpecifyQuestType = NO_QUEST_TYPE);
 	void DoQuestsCleanup();
 	void DoQuestsCleanupForPlayer(PlayerTypes ePlayer);
 
-	bool IsEnabledQuest(MinorCivQuestTypes eQuest);
-	bool IsValidQuestForPlayer(PlayerTypes ePlayer, MinorCivQuestTypes eQuest);
+	bool IsEnabledQuest(QuestTypes eQuest);
+	bool IsValidQuestForPlayer(PlayerTypes ePlayer, QuestTypes eQuest);
 	bool IsValidQuestCopyForPlayer(PlayerTypes ePlayer, CvMinorCivQuest* pQuest);
-	bool IsGlobalQuest(MinorCivQuestTypes eQuest) const;
-	bool IsPersonalQuest(MinorCivQuestTypes eQuest) const;
-	int GetMinPlayersNeededForQuest(MinorCivQuestTypes eQuest) const;
-	int GetPersonalityQuestBias(MinorCivQuestTypes eQuest);
+	bool IsGlobalQuest(QuestTypes eQuest) const;
+	bool IsPersonalQuest(QuestTypes eQuest) const;
+	int GetMinPlayersNeededForQuest(QuestTypes eQuest) const;
+	int GetPersonalityQuestBias(QuestTypes eQuest);
 
 	int GetNumActiveGlobalQuests() const;
 	int GetNumActiveQuestsForPlayer(PlayerTypes ePlayer) const;
 	int GetNumActivePersonalQuestsForPlayer(PlayerTypes ePlayer) const;
-	bool IsActiveQuestForPlayer(PlayerTypes ePlayer, MinorCivQuestTypes eType);
-	bool IsQuestExpired(PlayerTypes ePlayer, MinorCivQuestTypes eType);
+	bool IsActiveQuestForPlayer(PlayerTypes ePlayer, QuestTypes eType);
+	bool IsQuestExpired(PlayerTypes ePlayer, QuestTypes eType);
 	void EndAllActiveQuestsForPlayer(PlayerTypes ePlayer);
 
 	// SP extended quests: drop a single active quest of the given type from the player's list
-	void CancelQuestForPlayer(PlayerTypes ePlayer, MinorCivQuestTypes eType);
+	void CancelQuestForPlayer(PlayerTypes ePlayer, QuestTypes eType);
 	void CancelBannedBuildingQuests();
 
 	int GetNumDisplayedQuestsForPlayer(PlayerTypes ePlayer);
-	bool IsDisplayedQuestForPlayer(PlayerTypes ePlayer, MinorCivQuestTypes eType);
+	bool IsDisplayedQuestForPlayer(PlayerTypes ePlayer, QuestTypes eType);
 
 	void DoTestSeedGlobalQuestCountdown(bool bForceSeed = false);
 	int GetGlobalQuestCountdown();
@@ -364,20 +435,20 @@ public:
 	void ChangeQuestCountdownForPlayer(PlayerTypes ePlayer, int iChange);
 
 	// For debugging and testing:
-	bool AddQuestIfAble(PlayerTypes eMajor, MinorCivQuestTypes eQuest);
+	bool AddQuestIfAble(PlayerTypes eMajor, QuestTypes eQuest);
 
 	// Specific Details for Quests:
 
-	int GetQuestData1(PlayerTypes ePlayer, MinorCivQuestTypes eType) const;
-	int GetQuestData2(PlayerTypes ePlayer, MinorCivQuestTypes eType) const;
-	int GetQuestStartTurn(PlayerTypes ePlayer, MinorCivQuestTypes eType) const;
-	int GetQuestTurnsRemaining(PlayerTypes ePlayer, MinorCivQuestTypes eType, int iGameTurn) const;
+	int GetQuestData1(PlayerTypes ePlayer, QuestTypes eType) const;
+	int GetQuestData2(PlayerTypes ePlayer, QuestTypes eType) const;
+	int GetQuestStartTurn(PlayerTypes ePlayer, QuestTypes eType) const;
+	int GetQuestTurnsRemaining(PlayerTypes ePlayer, QuestTypes eType, int iGameTurn) const;
 #if defined(MOD_EVENTS_QUESTS)
-	int GetQuestTurnsDuration(PlayerTypes ePlayer, MinorCivQuestTypes eType) const;
+	int GetQuestTurnsDuration(PlayerTypes ePlayer, QuestTypes eType) const;
 #endif
-	bool IsContestLeader(PlayerTypes ePlayer, MinorCivQuestTypes eType);
-	int GetContestValueForLeader(MinorCivQuestTypes eType);
-	int GetContestValueForPlayer(PlayerTypes ePlayer, MinorCivQuestTypes eType);
+	bool IsContestLeader(PlayerTypes ePlayer, QuestTypes eType);
+	int GetContestValueForLeader(QuestTypes eType);
+	int GetContestValueForPlayer(PlayerTypes ePlayer, QuestTypes eType);
 
 	bool IsRouteConnectionEstablished(PlayerTypes eMajor) const;
 	void SetRouteConnectionEstablished(PlayerTypes eMajor, bool bValue);

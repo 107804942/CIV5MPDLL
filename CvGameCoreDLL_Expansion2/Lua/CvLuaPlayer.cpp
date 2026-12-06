@@ -7757,7 +7757,7 @@ int CvLuaPlayer::lIsMinorCivActiveQuestForPlayer(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 
 	const int bResult = pkPlayer->GetMinorCivAI()->IsActiveQuestForPlayer(ePlayer, eType);
 	lua_pushboolean(L, bResult);
@@ -7778,7 +7778,7 @@ int CvLuaPlayer::lIsMinorCivDisplayedQuestForPlayer(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 
 	const int bResult = pkPlayer->GetMinorCivAI()->IsDisplayedQuestForPlayer(ePlayer, eType);
 	lua_pushboolean(L, bResult);
@@ -7799,7 +7799,7 @@ int CvLuaPlayer::lGetQuestData1(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 
 	const int iResult = pkPlayer->GetMinorCivAI()->GetQuestData1(ePlayer, eType);
 	lua_pushinteger(L, iResult);
@@ -7810,7 +7810,7 @@ int CvLuaPlayer::lGetQuestData2(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 
 	const int iResult = pkPlayer->GetMinorCivAI()->GetQuestData2(ePlayer, eType);
 	lua_pushinteger(L, iResult);
@@ -7821,7 +7821,7 @@ int CvLuaPlayer::lGetQuestTurnsRemaining(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 	const int iGameTurn = lua_tointeger(L, 4);
 
 	const int iResult = pkPlayer->GetMinorCivAI()->GetQuestTurnsRemaining(ePlayer, eType, iGameTurn);
@@ -7834,11 +7834,11 @@ int CvLuaPlayer::lDoMinorCivStartQuestForPlayer(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 
 	// A script can pass any index and any quest type: only issue quests this city-state could
 	// issue itself, otherwise a quest without a resolvable target gets created.
-	if(ePlayer < 0 || ePlayer >= MAX_MAJOR_CIVS || eType < 0 || eType >= NUM_MINOR_CIV_QUEST_TYPES)
+	if(ePlayer < 0 || ePlayer >= MAX_MAJOR_CIVS || eType < 0 || eType >= GC.getNumQuestInfos())
 		return 0;
 
 	CvMinorCivAI* pkMinorAI = pkPlayer->GetMinorCivAI();
@@ -7853,7 +7853,7 @@ int CvLuaPlayer::lGetQuestTurnsDuration(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 
 	const int iResult = pkPlayer->GetMinorCivAI()->GetQuestTurnsDuration(ePlayer, eType);
 	lua_pushinteger(L, iResult);
@@ -7865,7 +7865,7 @@ int CvLuaPlayer::lIsMinorCivContestLeader(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 	
 	const bool bResult = pkPlayer->GetMinorCivAI()->IsContestLeader(ePlayer, eType);
 	lua_pushboolean(L, bResult);
@@ -7875,7 +7875,7 @@ int CvLuaPlayer::lIsMinorCivContestLeader(lua_State* L)
 int CvLuaPlayer::lGetMinorCivContestValueForLeader(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 2);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 2);
 
 	const int iResult = pkPlayer->GetMinorCivAI()->GetContestValueForLeader(eType);
 	lua_pushinteger(L, iResult);
@@ -7886,7 +7886,7 @@ int CvLuaPlayer::lGetMinorCivContestValueForPlayer(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	const PlayerTypes ePlayer = (PlayerTypes) lua_tointeger(L, 2);
-	const MinorCivQuestTypes eType = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	const QuestTypes eType = (QuestTypes) lua_tointeger(L, 3);
 
 	const int iResult = pkPlayer->GetMinorCivAI()->GetContestValueForPlayer(ePlayer, eType);
 	lua_pushinteger(L, iResult);
@@ -8492,12 +8492,12 @@ int CvLuaPlayer::lGetGiftTileImprovementCost(lua_State* L)
 	return 1;
 }
 //------------------------------------------------------------------------------
-//bool AddMinorCivQuestIfAble(PlayerTypes eMajor, MinorCivQuestTypes eQuest);
+//bool AddMinorCivQuestIfAble(PlayerTypes eMajor, QuestTypes eQuest);
 int CvLuaPlayer::lAddMinorCivQuestIfAble(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
 	PlayerTypes eMajor = (PlayerTypes) lua_tointeger(L, 2);
-	MinorCivQuestTypes eQuest = (MinorCivQuestTypes) lua_tointeger(L, 3);
+	QuestTypes eQuest = (QuestTypes) lua_tointeger(L, 3);
 
 	const bool bResult = pkPlayer->GetMinorCivAI()->AddQuestIfAble(eMajor, eQuest);
 	lua_pushboolean(L, bResult);
