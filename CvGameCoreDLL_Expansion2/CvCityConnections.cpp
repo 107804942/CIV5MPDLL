@@ -123,7 +123,7 @@ void CvCityConnections::Write(FDataStream& kStream) const
 		kStream << m_aRouteInfos[ui].m_cRouteState;
 	}
 
-	kStream << m_aiCityPlotIDs.size();
+	kStream << static_cast<unsigned int>(m_aiCityPlotIDs.size());
 	for(uint ui = 0; ui < m_aiCityPlotIDs.size(); ui++)
 	{
 		kStream << m_aiCityPlotIDs[ui];
@@ -637,7 +637,7 @@ bool CvCityConnections::ShouldConnectToOtherPlayer(PlayerTypes eOtherPlayer)
 			return false;
 		}
 
-		if(!m_pPlayer->GetMinorCivAI()->IsActiveQuestForPlayer(pMajorCiv->GetID(), MINOR_CIV_QUEST_ROUTE))
+		if(!m_pPlayer->GetMinorCivAI()->IsActiveQuestForPlayer(pMajorCiv->GetID(), g_QuestTypeIDs.ROUTE))
 		{
 			return false;
 		}
@@ -663,7 +663,7 @@ bool CvCityConnections::ShouldConnectToOtherPlayer(PlayerTypes eOtherPlayer)
 			return false;
 		}
 
-		if(!pMinorPlayer->GetMinorCivAI()->IsActiveQuestForPlayer(m_pPlayer->GetID(), MINOR_CIV_QUEST_ROUTE))
+		if(!pMinorPlayer->GetMinorCivAI()->IsActiveQuestForPlayer(m_pPlayer->GetID(), g_QuestTypeIDs.ROUTE))
 		{
 			return false;
 		}

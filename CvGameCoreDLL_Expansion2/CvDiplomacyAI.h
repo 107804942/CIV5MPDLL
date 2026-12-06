@@ -620,6 +620,8 @@ public:
 	void DoOpenBordersExchange(PlayerTypes ePlayer, DiploStatementTypes& eStatement, CvDeal* pDeal);
 	void DoOpenBordersOffer(PlayerTypes ePlayer, DiploStatementTypes& eStatement, CvDeal* pDeal);
 	void DoResearchAgreementOffer(PlayerTypes ePlayer, DiploStatementTypes& eStatement, CvDeal* pDeal);
+	void DoTradeAgreementOffer(PlayerTypes ePlayer, DiploStatementTypes& eStatement, CvDeal* pDeal);
+	void DoNonAggressionPactOffer(PlayerTypes ePlayer, DiploStatementTypes& eStatement, CvDeal* pDeal);
 	void DoRenewExpiredDeal(PlayerTypes ePlayer, DiploStatementTypes& eStatement, CvDeal* pDeal);
 	//void DoResearchAgreementPlan(PlayerTypes ePlayer, DiploStatementTypes &eStatement);
 
@@ -750,8 +752,11 @@ public:
 
 	// Working With Player
 	bool IsDoFAcceptable(PlayerTypes ePlayer);
+	bool IsResearchAgreementQuestWithPlayer(PlayerTypes ePlayer);
+	//! Drops the per-turn cache of "this player holds a research-agreement quest against X".
+	void InvalidateResearchAgreementQuestCache();
 	bool IsTooEarlyForDoF(PlayerTypes ePlayer);
-	bool IsDoFMessageTooSoon(PlayerTypes ePlayer) const;
+	bool IsDoFMessageTooSoon(PlayerTypes ePlayer);
 
 	bool IsDoFEverAsked(PlayerTypes ePlayer) const;
 
@@ -1104,19 +1109,24 @@ public:
 
 	// Economic Aid point spending AI (see DoCityStateAidPointAI)
 	void DoCityStateAidPointAI();
-	bool IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, MinorCivQuestTypes eQuest);
-	bool WillCityStateQuestBeDoneByAI(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, MinorCivQuestTypes eQuest);
+	bool IsCityStateQuestImpossible(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, QuestTypes eQuest);
+	bool WillCityStateQuestBeDoneByAI(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, QuestTypes eQuest);
 	bool HasRecentlyRerolledCityStateQuests(CvMinorCivAI* pMinorAI, PlayerTypes ePlayer, int iTurn);
 	PlayerTypes GetAidPointPaymentMinor(PlayerTypes eMajor, int iCost, const bool* pabPoolUsed, bool bHonorReservation = true);
 	int GetAidPointAnnexReserve(PlayerTypes eMinor);
 	int GetAidPointReservedForMinor(PlayerTypes eMinor);
 	UnitTypes GetAidPointGreatPersonChoice();
-	UnitTypes GetAidPointGiftUnitChoice(PlayerTypes eMajor);
+	UnitTypes GetAidPointGiftUnitChoice(PlayerTypes eMajor, PlayerTypes eMinor);
 	void DoAidPointGreatPersonSpend(PlayerTypes eMajor, bool* pabPoolUsed);
 	void DoAidPointRerollSpend(PlayerTypes eMajor, bool* pabPoolUsed);
 	void DoAidPointGiftUnitSpend(PlayerTypes eMajor, bool* pabPoolUsed);
 	void DoAidPointBullySpend(PlayerTypes eMajor, bool* pabPoolUsed);
 	void DoAidPointCongressSpend(PlayerTypes eMajor, bool* pabPoolUsed);
+	//! Picks a hostile rival and a city-state pool, then buys a denouncement. Called from the
+	//! per-turn aid-point budget, not the moment this player denounces someone.
+	void DoAidPointDenounceSpend(PlayerTypes eMajor, bool* pabPoolUsed = NULL);
+	void DoAidPointPermanentVoteSpend(PlayerTypes eMajor, bool* pabPoolUsed);
+	void DoAidPointEmergencyProposalSpend(PlayerTypes eMajor, bool* pabPoolUsed);
 #endif
 
 	bool IsPlayerValid(PlayerTypes eOtherPlayer, bool bMyTeamIsValid = false);
@@ -1143,9 +1153,9 @@ public:
 	void LogMinorCivGiftGold(PlayerTypes ePlayer, int iOldFriendship, int iGold, bool bSaving, bool bWantQuickBoost, PlayerTypes ePlayerTryingToPass);
 	void LogMinorCivBullyGold(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, int iGold, bool bSuccess, int iBullyMetricScore);
 	void LogMinorCivBullyUnit(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, UnitTypes eUnit, bool bSuccess, int iBullyMetricScore);
-	void LogMinorCivQuestReceived(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, MinorCivQuestTypes eType);
-	void LogMinorCivQuestFinished(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, MinorCivQuestTypes eType);
-	void LogMinorCivQuestCancelled(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, MinorCivQuestTypes eType);
+	void LogMinorCivQuestReceived(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, QuestTypes eType);
+	void LogMinorCivQuestFinished(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, QuestTypes eType);
+	void LogMinorCivQuestCancelled(PlayerTypes eMinor, int iOldFriendshipTimes100, int iNewFriendshipTimes100, QuestTypes eType);
 	void LogMinorCivBuyout(PlayerTypes eMinor, int iGoldPaid, bool bSaving);
 
 	// Declaration Log
@@ -1210,7 +1220,7 @@ private:
 
 	void LogMajorCivApproach(CvString& strString, MajorCivApproachTypes eNewMajorCivApproach, WarFaceTypes eNewWarFace);
 	void LogMinorCivApproach(CvString& strString, MinorCivApproachTypes eNewMajorCivApproach);
-	void LogMinorCivQuestType(CvString& strString, MinorCivQuestTypes eQuestType);
+	void LogMinorCivQuestType(CvString& strString, QuestTypes eQuestType);
 	void LogOpinion(CvString& strString, PlayerTypes ePlayer);
 	void LogWarmongerThreat(CvString& strString, PlayerTypes ePlayer);
 	void LogMilitaryThreat(CvString& strString, PlayerTypes ePlayer);
@@ -1493,10 +1503,16 @@ private:
 	// Quest AI runtime state (not serialized)
 	int m_iLastCityStateQuestTurn;
 	BuildingTypes m_eCityStateQuestBuildingTarget;
+	int m_iResearchAgreementQuestCacheTurn;
+	bool m_abResearchAgreementQuestTarget[MAX_MAJOR_CIVS];
 
 	// Economic Aid point AI runtime state (not serialized)
 	int m_iLastCityStateAidPointTurn;
 	int m_aiAidPointBullyTurn[MAX_CIV_PLAYERS];
+
+	// Last turn a city-state denounce was bought for this target; serialized since DLL version
+	// 168 so the throttle survives a reload (older saves start with -1 = no throttle).
+	short m_aiAidPointDenounceTurn[MAX_MAJOR_CIVS];
 
 	char* m_paeWarFace;
 	char* m_paeWarState;
