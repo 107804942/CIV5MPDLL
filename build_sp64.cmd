@@ -17,8 +17,8 @@ set "REPO=%~dp0"
 set "C5_EXE_TABLES=%REPO%exe-tables"
 set "DEPS=%REPO%BuildTemp\vp64build-rel"
 set "DEPS_TGZ=%REPO%deps\vp64build-rel.tar.gz"
-rem 2026-12-04: 用本仓库根源码生成的 proxy/server 在加载模组时崩溃；改用只含头文件的
-rem sp64/interfaces（从 VP fork 的源码树剥掉 .cpp 实现）作为接口模型源，验证是否只需头。
+rem 2026-12-04: proxy/server built from this repo's own source crashed while loading mods;
+rem sp64/interfaces (headers only, .cpp implementations stripped) is used as the model source.
 set "DLLSRC=%REPO%sp64\interfaces"
 set "SRV=%REPO%BuildTemp\vp64server"
 set "PRX=%REPO%BuildTemp\vp64proxy"
@@ -28,9 +28,8 @@ set "JOBS=%NUMBER_OF_PROCESSORS%"
 rem ---- toolchain paths (change these two on a machine that differs) ----
 rem ---- toolchain paths: SP64_LLVM_BIN / SP64_VS_CMAKE override; the two common folders are tried ----
 if defined SP64_LLVM_BIN set "LLVM_BIN=%SP64_LLVM_BIN%"
-if not defined LLVM_BIN set "LLVM_BIN=D:\Tools\LLVM\bin"
-if not exist "%LLVM_BIN%\clang-cl.exe" set "LLVM_BIN=C:\Program Files\LLVM\bin"
-if not exist "%LLVM_BIN%\clang-cl.exe" for %%i in (clang-cl.exe) do set "LLVM_BIN=%%~dp$PATH:i"
+if not defined LLVM_BIN for %%i in (clang-cl.exe) do set "LLVM_BIN=%%~dp$PATH:i"
+if not defined LLVM_BIN (echo [build_sp64] FAILED: clang-cl.exe not found: set SP64_LLVM_BIN to the LLVM bin folder, or put it on PATH & goto :fail)
 if exist "%LLVM_BIN%\clang-cl.exe" set "PATH=%LLVM_BIN%;%PATH%"
 set "VS_CMAKE="
 if defined SP64_VS_CMAKE set "VS_CMAKE=%SP64_VS_CMAKE%"
@@ -125,6 +124,7 @@ copy /y "%SRV%\bin\CvGameDatabase_x64.dll" "%KIT%\SP64\" >nul
 copy /y "%SRV%\bin\CvLocalization_x64.dll" "%KIT%\SP64\" >nul
 copy /y "%SRV%\bin\lua51_x64.dll" "%KIT%\SP64\" >nul
 copy /y "%REPO%BuildOutput\VS2022_Releasex64\CvGameCore_Expansion2.dll" "%KIT%\SP64\CvGameCore_Expansion2_x64.dll" >nul
+if exist "%REPO%BuildOutput\VS2022_Releasex64\CvGameCore_Expansion2.pdb" copy /y "%REPO%BuildOutput\VS2022_Releasex64\CvGameCore_Expansion2.pdb" "%KIT%\SP64\CvGameCore_Expansion2_x64.pdb" >nul
 python sp64\proxy\tools\derive_purity.py --src "%REPO:~0,-1%" --dll "%KIT%\SP64\CvGameCore_Expansion2_x64.dll" --out "%KIT%\SP64"
 if errorlevel 1 goto :fail
 if exist "%KIT%\SP64\report.tsv" del "%KIT%\SP64\report.tsv"
