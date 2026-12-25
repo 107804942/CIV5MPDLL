@@ -771,6 +771,7 @@ public:
 	int getNumUnits() const;
 	int GetNumCombatUnits();
 	CvUnit* getUnitByIndex(int iIndex) const;
+	CvUnit* GetFortress() const;
 	int getUnitIndex(CvUnit* pUnit) const;
 	void addUnit(CvUnit* pUnit, bool bUpdate = true);
 	void removeUnit(CvUnit* pUnit, bool bUpdate = true);

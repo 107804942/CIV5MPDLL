@@ -15,6 +15,7 @@
 #include "CvDiplomacyAI.h"
 
 #include "CvBarbarians.h"
+#include "CvBarbarianTribes.h"
 
 #include "CvNotifications.h"
 #include "cvStopWatch.h"
@@ -4210,7 +4211,16 @@ bool CvPlayerTrade::PlunderTradeRoute(int iTradeConnectionID)
 		{
 			if (pLoopUnit->plot() == pPlunderPlot)
 			{
-				CvBarbarians::DoSpawnBarbarianUnit(pPlunderPlot, true, true);
+#if defined(MOD_API_EXTENSIONS)
+				// Two of them can share the tile, and plunder heals the one that did it
+				if (pUnit != NULL && pUnit->plot() == pPlunderPlot && CvBarbarianTribes::IsPlunderUsed())
+					pLoopUnit = pUnit;
+#endif
+				// New members of a tribe appear in its city
+				if (CvBarbarianTribes::FindTribe(*pLoopUnit) != NULL)
+					CvBarbarianTribes::DoPillaged(*pLoopUnit, NO_IMPROVEMENT);
+				else
+					CvBarbarians::DoSpawnBarbarianUnit(pPlunderPlot, true, true);
 				break;
 			}
 		}

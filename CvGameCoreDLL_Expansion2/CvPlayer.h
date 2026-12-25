@@ -285,6 +285,7 @@ public:
 	bool CanLiberatePlayerCity(PlayerTypes ePlayer);
 
 	CvUnit* initUnit(UnitTypes eUnit, int iX, int iY, UnitAITypes eUnitAI = NO_UNITAI, DirectionTypes eFacingDirection = NO_DIRECTION, bool bNoMove=false, bool bSetupGraphical=true, int iMapLayer = 0, int iNumGoodyHutsPopped = 0);
+	CvUnit* initUnitForUpgrade(const CvUnit& kOriginal, UnitTypes eUnit, int iX, int iY, UnitAITypes eUnitAI, int iNumGoodyHutsPopped = 0);
 	CvUnit* initUnitWithNameOffset(UnitTypes eUnit, int nameOffset, int iX, int iY, UnitAITypes eUnitAI = NO_UNITAI, DirectionTypes eFacingDirection = NO_DIRECTION, bool bNoMove = false, bool bSetupGraphical = true, int iMapLayer = 0, int iNumGoodyHutsPopped = 0);
 
 	void disbandUnit(bool bAnnounce);
@@ -3349,6 +3350,8 @@ public:
 	const std::vector< std::pair<int,int> >& GetAreaEffectPromotionUnits() const;
 	std::vector< std::pair<int,int> >& GetAreaEffectPromotionUnits();
 protected:
+	CvUnit* initUnitInternal(UnitTypes eUnit, int iX, int iY, UnitAITypes eUnitAI, DirectionTypes eFacingDirection, bool bNoMove, bool bSetupGraphical, int iMapLayer, int iNumGoodyHutsPopped, bool bProtectedUpgrade);
+
 	class ConqueredByBoolField
 	{
 	public:

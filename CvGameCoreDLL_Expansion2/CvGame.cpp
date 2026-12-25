@@ -48,6 +48,7 @@
 #include "FAutoVariableBase.h"
 #include "CvStringUtils.h"
 #include "CvBarbarians.h"
+#include "CvBarbarianTribes.h"
 #include "CvGoodyHuts.h"
 
 #include <sstream>
@@ -8378,6 +8379,7 @@ void CvGame::doTurn()
 	GC.GetEngineUserInterface()->doTurn();
 
 	CvBarbarians::DoCamps();
+	CvBarbarianTribes::DoCities();
 
 	CvBarbarians::DoUnits();
 
@@ -9579,6 +9581,9 @@ void CvGame::updateMoves()
 								int iNumTurnsFortified = pLoopUnit->getFortifyTurns();
 								IDInfo* pUnitNodeInner;
 								pUnitNodeInner = pLoopUnit->plot()->headUnitNode();
+								// A barbarian king stays where he is. If it is too full, one of the others has to go
+								if(CvBarbarianTribes::IsKing(pLoopUnit.pointer()))
+									pUnitNodeInner = NULL;
 								while(pUnitNodeInner != NULL && !bMoveMe)
 								{
 									CvUnit* pLoopUnitInner = ::getUnit(*pUnitNodeInner);
@@ -13046,6 +13051,16 @@ void CvGame::DoTestConquestVictory()
 					iNumOriginalCapitals += 1;
 				}
 			}
+		}
+	}
+
+	// A capital that barbarians hold still has to be taken from them
+	int iBarbarianLoop;
+	for(const CvCity* pLoopCity = GET_PLAYER(BARBARIAN_PLAYER).firstCity(&iBarbarianLoop); pLoopCity != NULL && CvBarbarianTribes::HasEmpireRules(BARBARIAN_PLAYER); pLoopCity = GET_PLAYER(BARBARIAN_PLAYER).nextCity(&iBarbarianLoop))
+	{
+		if(pLoopCity->getOriginalOwner() < MAX_MAJOR_CIVS && pLoopCity->IsOriginalCapital())
+		{
+			iNumOriginalCapitals += 1;
 		}
 	}
 

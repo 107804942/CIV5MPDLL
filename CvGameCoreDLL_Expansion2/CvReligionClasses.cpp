@@ -6,6 +6,7 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
+#include "CvBarbarianTribes.h"
 #include "CvGameCoreDLLUtil.h"
 #include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
@@ -678,7 +679,7 @@ CvGameReligions::FOUNDING_RESULT CvGameReligions::CanCreatePantheon(PlayerTypes 
 	CvPlayer& kPlayer = GET_PLAYER(ePlayer);
 	const int iFaith = kPlayer.GetFaith();
 
-	if(kPlayer.isMinorCiv())
+	if(kPlayer.isMinorCiv() || CvBarbarianTribes::HasEmpireRules(ePlayer))
 	{
 		return FOUNDING_INVALID_PLAYER;
 	}
@@ -5765,7 +5766,7 @@ CvCity* CvReligionAI::ChooseMissionaryTargetCity(UnitHandle pUnit)
 	for(int iI = 0; iI < MAX_PLAYERS; iI++)
 	{
 		CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iI);
-		if(kPlayer.isAlive())
+		if(kPlayer.isAlive() && !CvBarbarianTribes::HasEmpireRules((PlayerTypes)iI))
 		{
 			// Loop through each of their cities
 			int iLoop;
@@ -7613,7 +7614,7 @@ int CvReligionAI::ScoreCityForMissionary(CvCity* pCity, UnitHandle pUnit)
 		iScore *= 2;
 	}
 
-	if (!GET_PLAYER(pCity->getOwner()).isMinorCiv())
+	if (!GET_PLAYER(pCity->getOwner()).isMinorCiv() && !GET_PLAYER(pCity->getOwner()).isBarbarian())
 	{
 		if (m_pPlayer->GetDiplomacyAI()->IsPlayerAgreeNotToConvert(pCity->getOwner()))
 		{
@@ -7776,7 +7777,7 @@ bool CvReligionAI::HaveNearbyConversionTarget(ReligionTypes eReligion, bool bCan
 		PlayerTypes ePlayer = (PlayerTypes)iPlayer;
 
 		// Must be someone else
-		if(ePlayer == m_pPlayer->GetID())
+		if(ePlayer == m_pPlayer->GetID() || CvBarbarianTribes::HasEmpireRules(ePlayer))
 		{
 			continue;
 

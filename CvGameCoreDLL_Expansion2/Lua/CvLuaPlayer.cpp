@@ -16,6 +16,7 @@
 #include "CvLuaSupport.h"
 #include "CvLuaCity.h"
 #include "CvLuaPlayer.h"
+#include "../CvBarbarianTribes.h"
 #include "../CvPromotionRank.h"
 #include "../CvBuildingCityAura.h"
 #include "../CvPlayerChronicle.h"
@@ -2156,6 +2157,8 @@ int CvLuaPlayer::lInitUnit(lua_State* L)
 	const DirectionTypes eFacingDirection = (DirectionTypes)luaL_optint(L, 6, NO_DIRECTION);
 
 	CvUnit* pkUnit = pkPlayer->initUnit(eUnit, x, y, eUnitAI, eFacingDirection);
+	if(pkUnit && pkPlayer->isBarbarian())
+		CvBarbarianTribes::DoUnitCreated(pkUnit);
 	CvLuaUnit::Push(L, pkUnit);
 	return 1;
 }

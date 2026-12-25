@@ -7,6 +7,8 @@
 	------------------------------------------------------------------------------------------------------- */
 
 #include "CvGameCoreDLLPCH.h"
+#include "CvBarbarianTribes.h"
+#include "CvBarbarianTribeAI.h"
 #include "CvPlayerAI.h"
 #include "CvRandom.h"
 #include "CvGlobals.h"
@@ -260,13 +262,23 @@ void CvPlayerAI::AI_unitUpdate()
 	}
 	else
 	{
-		// Update tactical AI
-		GetTacticalAI()->CommandeerUnits();
+		// Barbarian kings command their own tribes. The tactical AI would scatter them across the map.
+		if(isBarbarian())
+		{
+			CvBarbarianTribeAI::DoTurn();
+		}
 
-		// Now let the tactical AI run.  Putting it after the operations update allows units who have
-		// just been handed off to the tactical AI to get a move in the same turn they switch between
-		// AI subsystems
-		GetTacticalAI()->Update();
+		// While a tribe is still fighting, the other barbarians wait for the next update
+		if(!isBarbarian() || !hasBusyUnitOrCity())
+		{
+			// Update tactical AI
+			GetTacticalAI()->CommandeerUnits();
+
+			// Now let the tactical AI run.  Putting it after the operations update allows units who have
+			// just been handed off to the tactical AI to get a move in the same turn they switch between
+			// AI subsystems
+			GetTacticalAI()->Update();
+		}
 
 		// Skip homeland AI processing if a barbarian
 		if(m_eID != BARBARIAN_PLAYER)
@@ -288,6 +300,12 @@ void CvPlayerAI::AI_unitUpdate()
 
 void CvPlayerAI::AI_conquerCity(CvCity* pCity, PlayerTypes eOldOwner)
 {
+	// What a barbarian tribe does with a city is decided in CvBarbarianTribes::DoCaptured
+	if(CvBarbarianTribes::HasEmpireRules(GetID()))
+	{
+		return;
+	}
+
 	PlayerTypes eOriginalOwner = pCity->getOriginalOwner();
 	TeamTypes eOldOwnerTeam = GET_PLAYER(eOldOwner).getTeam();
 
@@ -300,7 +318,7 @@ void CvPlayerAI::AI_conquerCity(CvCity* pCity, PlayerTypes eOldOwner)
 			if(GetDiplomacyAI()->DoPossibleMinorLiberation(eOriginalOwner, pCity->GetID()))
 				return;
 		}
-		else // major civ
+		else if(!GET_PLAYER(eOriginalOwner).isBarbarian()) // major civ. The diplomacy AI keeps no records about barbarians
 		{
 			bool bLiberate = false;
 			if (GET_PLAYER(eOriginalOwner).isAlive())
@@ -1816,7 +1834,8 @@ CvPlot* CvPlayerAI::FindBestArtistTargetPlot(CvUnit* pGreatArtist, int& iResultS
 					break;
 				}
 			}
-			else
+			// nobody minds if the barbarians lose land
+			else if(!GET_PLAYER(eOtherPlayer).isBarbarian())
 			{
 				MajorCivApproachTypes eMajorApproach = GetDiplomacyAI()->GetMajorCivApproach(eOtherPlayer, true);
 				DisputeLevelTypes eLandDisputeLevel = GetDiplomacyAI()->GetLandDisputeLevel(eOtherPlayer);

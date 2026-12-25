@@ -8,6 +8,7 @@
 
 #include "CustomMods.h"
 #include "CvGameCoreDLLPCH.h"
+#include "CvBarbarianTribes.h"
 #include "CvPromotionRank.h"
 #include "CvPolicySlots.h"
 #include "CvBuildingCityAura.h"
@@ -3099,6 +3100,12 @@ CvCity* CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bGift, bool
 				bDoWarmonger = false;
 			}
 
+			// Nobody minds a barbarian city falling, and barbarians do not care what others think of them
+			if (pOldCity->isBarbarian() || isBarbarian())
+			{
+				bDoWarmonger = false;
+			}
+
 			if (bDoWarmonger)
 			{
 				CvDiplomacyAIHelpers::ApplyWarmongerPenalties(GetID(), pOldCity->getOwner(), pOldCity->isCapital());
@@ -3138,6 +3145,23 @@ CvCity* CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bGift, bool
 	eOldOwner = pOldCity->getOwner();
 	eOriginalOwner = pOldCity->getOriginalOwner();
 	const int iOldCityID = pOldCity->GetID();
+	// What plunder can bring to a barbarian king stays in his cities when he is defeated
+	const bool bKingBeaten = bConquest && pOldCity->getOwner() == BARBARIAN_PLAYER && CvBarbarianTribes::IsSurrendering(iOldCityID, GetID());
+
+	// The old city will be deleted. Snapshot only this conqueror's active
+	// siege and its victims before a change of borders can displace units.
+	int iSiegeRadius = 0, iSiegeDamage = 0;
+	std::vector<int> viSiegeVictims;
+	if(bConquest && !bGift && pOldCity->GetSiegeCaptureEffect(GetID(), iSiegeRadius, iSiegeDamage))
+	{
+		int iLoop = 0;
+		for(CvUnit* pTarget = GET_PLAYER(eOldOwner).firstUnit(&iLoop); pTarget; pTarget = GET_PLAYER(eOldOwner).nextUnit(&iLoop))
+		{
+			if(!pTarget->isDelayedDeath() && !pTarget->IsDead() && !pTarget->IsCivilianUnit() &&
+			   plotDistance(iOldCityX, iOldCityY, pTarget->getX(), pTarget->getY()) <= iSiegeRadius)
+				viSiegeVictims.push_back(pTarget->GetID());
+		}
+	}
 	iGameTurnFounded = pOldCity->getGameTurnFounded();
 	iPopulation = pOldCity->getPopulation();
 	iOldPopulation = iPopulation;
@@ -3723,12 +3747,13 @@ CvCity* CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bGift, bool
 					CvBuildingEntry* pkBuildingInfo = GC.getBuildingInfo(eBuilding);
 					if(pkBuildingInfo)
 					{
-						if(!pkLoopBuildingInfo->IsNeverCapture())
+						const bool bSpoils = bKingBeaten && CvBarbarianTribes::IsPlunderBuilding(eLoopBuilding);
+						if(bSpoils || !pkLoopBuildingInfo->IsNeverCapture())
 						{
 							if(!isProductionMaxedBuildingClass(((BuildingClassTypes)(pkBuildingInfo->GetBuildingClassType())), true))
 							{
 								// here would be a good place to put additional checks (for example, influence)
-								if(!bConquest || bRecapture || (GC.getGame().getJonRandNum(100, "Capture Probability") < pkLoopBuildingInfo->GetConquestProbability()))
+								if(!bConquest || bRecapture || bSpoils || (GC.getGame().getJonRandNum(100, "Capture Probability") < pkLoopBuildingInfo->GetConquestProbability()))
 								{
 									iNum += paiNumRealBuilding[iI];
 								}
@@ -3910,7 +3935,8 @@ CvCity* CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bGift, bool
 	pCityPlot->setRevealed(GET_PLAYER(eOldOwner).getTeam(), true);
 
 	// If the old owner is "killed," then notify everyone's Grand Strategy AI
-	if(!bNoKillPunishment && GET_PLAYER(eOldOwner).getNumCities() == 0 && !GET_PLAYER(eOldOwner).GetPlayerTraits()->IsStaysAliveZeroCities())
+	// Barbarians live on without cities
+	if(!bNoKillPunishment && !CvBarbarianTribes::HasEmpireRules(eOldOwner) && GET_PLAYER(eOldOwner).getNumCities() == 0 && !GET_PLAYER(eOldOwner).GetPlayerTraits()->IsStaysAliveZeroCities())
 	{
 		if(!isMinorCiv() && !isBarbarian())
 		{
@@ -3941,6 +3967,15 @@ CvCity* CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bGift, bool
 	// The captured city changes what the remaining plots are worth, for both sides
 	invalidatePlotFoundValues();
 	GET_PLAYER(eOldOwner).invalidatePlotFoundValues();
+
+	// Resolve before a captured city can be liberated or disbanded. Lethal
+	// hits can remove other units, so look each ID up again before applying damage.
+	for(size_t i = 0; i < viSiegeVictims.size(); ++i)
+	{
+		CvUnit* pTarget = GET_PLAYER(eOldOwner).getUnit(viSiegeVictims[i]);
+		if(pTarget && !pTarget->isDelayedDeath() && !pTarget->IsDead())
+			pTarget->changeDamage(iSiegeDamage, GetID());
+	}
 
 	bool bDisbanded = false;
 
@@ -4134,7 +4169,9 @@ CvCity* CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bGift, bool
 		args->Push(iCaptureGreatWorks);
 		args->Push(pNewCity->GetID());
 		bool bResult;
+		CvBarbarianTribes::SetSparedPlayer((CvBarbarianTribes::HasEmpireRules(GetID()) || CvBarbarianTribes::HasEmpireRules(eOldOwner)) ? eOldOwner : NO_PLAYER);
 		LuaSupport::CallHook(pkScriptSystem, "CityCaptureComplete", args.get(), bResult);
+		CvBarbarianTribes::SetSparedPlayer(NO_PLAYER);
 	}
 	if (pNewCity != NULL)
 	{
@@ -4221,6 +4258,11 @@ CvCity* CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bGift, bool
 	if (bConquest && eOldOwner != NO_PLAYER && eOriginalOwner != GetID() && !GET_PLAYER(eOldOwner).isBarbarian())
 	{
 		ChangeNumCitiesCaptured(1);
+	}
+
+	if (eOldOwner == BARBARIAN_PLAYER)
+	{
+		CvBarbarianTribes::DoCityLost(iOldCityID, GetID());
 	}
 
 #if defined(MOD_API_EXTENSIONS)
@@ -4889,6 +4931,12 @@ bool CvPlayer::CanLiberatePlayer(PlayerTypes ePlayer)
 //	--------------------------------------------------------------------------------
 bool CvPlayer::CanLiberatePlayerCity(PlayerTypes ePlayer)
 {
+	// A city founded by barbarians has nobody to be given back to
+	if (CvBarbarianTribes::HasEmpireRules(ePlayer))
+	{
+		return false;
+	}
+
 	if (!GET_PLAYER(ePlayer).isAlive())
 	{
 		return CanLiberatePlayer(ePlayer);
@@ -4899,6 +4947,17 @@ bool CvPlayer::CanLiberatePlayerCity(PlayerTypes ePlayer)
 
 //	--------------------------------------------------------------------------------
 CvUnit* CvPlayer::initUnit(UnitTypes eUnit, int iX, int iY, UnitAITypes eUnitAI, DirectionTypes eFacingDirection, bool bNoMove, bool bSetupGraphical, int iMapLayer /* = 0 */, int iNumGoodyHutsPopped)
+{
+	return initUnitInternal(eUnit, iX, iY, eUnitAI, eFacingDirection, bNoMove, bSetupGraphical, iMapLayer, iNumGoodyHutsPopped, false);
+}
+
+// Keep the network-registered initUnit signature separate from the upgrade path.
+CvUnit* CvPlayer::initUnitForUpgrade(const CvUnit& kOriginal, UnitTypes eUnit, int iX, int iY, UnitAITypes eUnitAI, int iNumGoodyHutsPopped)
+{
+	return initUnitInternal(eUnit, iX, iY, eUnitAI, NO_DIRECTION, false, false, 0, iNumGoodyHutsPopped, kOriginal.IsNoAutoDisband());
+}
+
+CvUnit* CvPlayer::initUnitInternal(UnitTypes eUnit, int iX, int iY, UnitAITypes eUnitAI, DirectionTypes eFacingDirection, bool bNoMove, bool bSetupGraphical, int iMapLayer, int iNumGoodyHutsPopped, bool bProtectedUpgrade)
 {
 	CvAssertMsg(eUnit != NO_UNIT, "Unit is not assigned a valid value");
 	if (eUnit == NO_UNIT)
@@ -4913,7 +4972,10 @@ CvUnit* CvPlayer::initUnit(UnitTypes eUnit, int iX, int iY, UnitAITypes eUnitAI,
 	CvAssertMsg(pUnit != NULL, "Unit is not assigned a valid value");
 	if(NULL != pUnit)
 	{
-		pUnit->init(pUnit->GetID(), eUnit, ((eUnitAI == NO_UNITAI) ? ((UnitAITypes)(pkUnitDef->GetDefaultUnitAIType())) : eUnitAI), GetID(), iX, iY, eFacingDirection, bNoMove, bSetupGraphical, iMapLayer, iNumGoodyHutsPopped);
+		const int iUnitID = pUnit->GetID();
+		pUnit->init(iUnitID, eUnit, ((eUnitAI == NO_UNITAI) ? ((UnitAITypes)(pkUnitDef->GetDefaultUnitAIType())) : eUnitAI), GetID(), iX, iY, eFacingDirection, bNoMove, bSetupGraphical, iMapLayer, iNumGoodyHutsPopped, bProtectedUpgrade);
+		if(bProtectedUpgrade && getUnit(iUnitID) != pUnit)
+			return NULL;
 
 	// Zurich CS UA: count great person births (all sources)
 	SpecialUnitTypes eSpecialUnitGP = (SpecialUnitTypes)GC.getInfoTypeForString("SPECIALUNIT_PEOPLE", true);
@@ -6281,7 +6343,7 @@ void CvPlayer::doTurnPostDiplomacy()
 		}
 	}
 
-	if (isAlive() && getNumCities() > 0 && !isHuman() && !isMinorCiv())
+	if (isAlive() && getNumCities() > 0 && !isHuman() && !isMinorCiv() && !CvBarbarianTribes::HasEmpireRules(GetID()))
 	{
 		if (GetPlayerPolicies()->IsTimeToChooseIdeology() && GetPlayerPolicies()->GetLateGamePolicyTree() == NO_POLICY_BRANCH_TYPE)
 		{
@@ -6658,6 +6720,12 @@ void CvPlayer::RespositionInvalidUnits()
 			continue;
 		}
 
+		// A barbarian king stays where he is. If it is too full, one of the others has to go
+		if(CvBarbarianTribes::IsKing(pLoopUnit))
+		{
+			continue;
+		}
+
 		CvPlot* pPlot = pLoopUnit->plot();
 		if(!pPlot)
 		{
@@ -6789,6 +6857,11 @@ void CvPlayer::updateTimers()
 	{
 		pLoopUnit->UpdateMission();
 		pLoopUnit->doDelayedDeath();
+	}
+
+	if(isBarbarian())
+	{
+		CvBarbarianTribes::DoSurrenders();
 	}
 
 	GetDiplomacyAI()->update();
@@ -8614,7 +8687,7 @@ void CvPlayer::receiveGoody(CvPlot* pPlot, GoodyTypes eGoody, CvUnit* pUnit)
 				}
 			}
 
-			CvUnit* pNewUnit = initUnit(eUpgradeUnit, pPlot->getX(), pPlot->getY(), newAIDefault, NO_DIRECTION, false, false, 0, pUnit->GetNumGoodyHutsPopped());
+			CvUnit* pNewUnit = initUnitForUpgrade(*pUnit, eUpgradeUnit, pPlot->getX(), pPlot->getY(), newAIDefault, pUnit->GetNumGoodyHutsPopped());
 			pUnit->finishMoves();
 			if(!GetPlayerTraits()->IsGoodyUnitUpgradeFirst()) pUnit->SetBeenPromotedFromGoody(true);
 
@@ -9441,6 +9514,14 @@ bool CvPlayer::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool
 		}
 	}
 
+	// A barbarian king's city trains what barbarian camps may spawn, on the same terms: no resources needed, no limit of
+	// the units of one class, and the last unit of each line stays available
+	const bool bBarbarianCity = isBarbarian() && CvBarbarianTribes::IsEnabled();
+	if(bBarbarianCity && !pUnitInfo.IsBarbarianCanTrait())
+	{
+		return false;
+	}
+
 	// Tech requirements
 	if(!(GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes)(pUnitInfo.GetPrereqAndTech()))))
 	{
@@ -9460,7 +9541,7 @@ bool CvPlayer::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool
 	}
 
 	// Obsolete Tech
-	if((TechTypes)pUnitInfo.GetObsoleteTech() != NO_TECH)
+	if((TechTypes)pUnitInfo.GetObsoleteTech() != NO_TECH && !(bBarbarianCity && pUnitInfo.IsBarbarianTraitTechObsolete()))
 	{
 		if(GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes)(pUnitInfo.GetObsoleteTech())))
 		{
@@ -9481,7 +9562,7 @@ bool CvPlayer::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool
 	}
 
 	// Player Unit Class Max
-	if(isUnitClassMaxedOut(eUnitClass))
+	if(!bBarbarianCity && isUnitClassMaxedOut(eUnitClass))
 	{
 		return false;
 	}
@@ -9536,7 +9617,7 @@ bool CvPlayer::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool
 			CvResourceInfo* pkResourceInfo = GC.getResourceInfo(eResource);
 			if(pkResourceInfo)
 			{
-				const int iNumResource = pUnitInfo.GetResourceQuantityRequirement(eResource);
+				const int iNumResource = bBarbarianCity ? 0 : pUnitInfo.GetResourceQuantityRequirement(eResource);
 
 				if(iNumResource > 0)
 				{
@@ -9573,7 +9654,7 @@ bool CvPlayer::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool
 				return false;
 		}
 
-		if(isUnitClassMaxedOut(eUnitClass, (getUnitClassMaking(eUnitClass) + ((bContinue) ? -1 : 0))))
+		if(!bBarbarianCity && isUnitClassMaxedOut(eUnitClass, (getUnitClassMaking(eUnitClass) + ((bContinue) ? -1 : 0))))
 		{
 			GC.getGame().BuildCannotPerformActionHelpText(toolTipSink, "TXT_KEY_NO_ACTION_PLAYER_COUNT_MAX", "", "", pkUnitClassInfo->getMaxPlayerInstances());
 			if(toolTipSink == NULL)
@@ -10389,7 +10470,9 @@ int CvPlayer::getProductionNeeded(UnitTypes eUnit) const
 	iProductionNeeded *= GC.getGame().getStartEraInfo().getTrainPercent();
 	iProductionNeeded /= 100;
 
-	if(!isHuman() && !IsAITeammateOfHuman() && !isBarbarian())
+	// The cities of barbarian kings train with the discount that computer players have on this level
+	const bool bAIDiscount = isBarbarian() ? CvBarbarianTribes::IsEnabled() : (!isHuman() && !IsAITeammateOfHuman());
+	if(bAIDiscount)
 	{
 		if(isWorldUnitClass(eUnitClass))
 		{
@@ -13294,6 +13377,9 @@ void CvPlayer::DoCombatStrengthChangeFromKill(CvUnit* pAttackingUnit, CvUnit* pD
 		if (pInfo.GetRangedCombatStrengthChangeAfterKilling() != 0) {
 			pAttackingUnit->ChangeRangedCombatStrengthChangeFromKilledUnits(pInfo.GetRangedCombatStrengthChangeAfterKilling());
 		}
+		// Includes kills outside normal combat resolution (embarked troops, garrisons and area damage).
+		if(pDefendingUnit)
+			pAttackingUnit->DoKillRewards(*pDefendingUnit);
 		// Increment total kills for per-kill stacking bonuses
 		pAttackingUnit->ChangeTotalKills(1);
 	}
@@ -20696,6 +20782,8 @@ bool CvPlayer::IsLackingTroops(DomainTypes eIndex) const
 int CvPlayer::GetDomainTroopsActive(DomainTypes eIndex) const
 {
 	if(!MOD_TROOPS_AND_CROPS_FOR_SP || GC.getGame().isOption(GAMEOPTION_SP_CORPS_MODE_DISABLE)) return 0;
+	// Scripts remove new units of a player with a capital and too many troops. A king's city must not limit barbarians everywhere
+	if(isBarbarian() && CvBarbarianTribes::IsEnabled()) return 0;
 	return GetDomainTroopsTotal(eIndex) - GetDomainTroopsUsed(eIndex);
 }
 //	--------------------------------------------------------------------------------
@@ -21994,8 +22082,8 @@ void CvPlayer::setCapitalCity(CvCity* pNewCapitalCity)
 	{
 		if(pNewCapitalCity != NULL)
 		{
-			// Need to set our original capital x,y?
-			if(GetOriginalCapitalX() == -1 || GetOriginalCapitalY() == -1)
+			// Need to set our original capital x,y? Barbarians have none, all of their cities can be razed
+			if((GetOriginalCapitalX() == -1 || GetOriginalCapitalY() == -1) && !CvBarbarianTribes::HasEmpireRules(GetID()))
 			{
 				m_iOriginalCapitalX = pNewCapitalCity->getX();
 				m_iOriginalCapitalY = pNewCapitalCity->getY();
@@ -22062,8 +22150,8 @@ void CvPlayer::SetHasLostCapital(bool bValue, PlayerTypes eConqueror)
 		m_bLostCapital = bValue;
 		m_eConqueror = eConqueror;
 
-		// Don't really care if a City State lost its capital
-		if(!isMinorCiv())
+		// Don't really care if a City State or the barbarians lost their capital
+		if(!isMinorCiv() && !CvBarbarianTribes::HasEmpireRules(GetID()))
 		{
 			int iMostOriginalCapitals = 0;
 			TeamTypes eWinningTeam = NO_TEAM;
@@ -22094,7 +22182,8 @@ void CvPlayer::SetHasLostCapital(bool bValue, PlayerTypes eConqueror)
 								if(pkCapitalCity != NULL)
 								{
 									const PlayerTypes eCapitalOwner = pkCapitalCity->getOwner();
-									if(eCapitalOwner != NO_PLAYER)
+									// Barbarians can hold a capital, but are not in the race for victory
+									if(eCapitalOwner != NO_PLAYER && !GET_PLAYER(eCapitalOwner).isBarbarian())
 									{
 										CvPlayer& kCapitalOwnerPlayer = GET_PLAYER(eCapitalOwner);
 										aTeamCityCount[kCapitalOwnerPlayer.getTeam()]++;
@@ -25280,6 +25369,9 @@ void CvPlayer::SetGetsScienceFromPlayer(PlayerTypes ePlayer, bool bNewValue)
 void CvPlayer::DoDeficit()
 {
 	if(GetPlayerTraits()->IsNoDoDeficit()) return;
+
+	// Barbarians have no treasury to look after, with a city or without
+	if(CvBarbarianTribes::HasEmpireRules(GetID())) return;
 
 	int iNumMilitaryUnits = 0;
 
@@ -47750,6 +47842,12 @@ bool CvPlayer::CheckAndUpdateWarCasualtiesCounter()
 	}
 
 	this->SetWarCasualtiesCounter(0);
+
+	// Barbarians lose units all over the world, the few cities they have do not pay for that
+	if (CvBarbarianTribes::HasEmpireRules(GetID()))
+	{
+		return true;
+	}
 
 	// do population loss
 	CvCity *pCity = GetRandomCity();

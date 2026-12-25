@@ -25,6 +25,7 @@
 #include "CvLuaLeague.h"
 #include "CvLuaExtraScript.h"
 
+#include "../CvBarbarianTribes.h"
 #include "../CvGame.h"
 #include "../CvGameCoreUtils.h"
 #include "../CvInternalGameCoreUtils.h"
@@ -293,6 +294,8 @@ void CvLuaGame::RegisterMembers(lua_State* L)
 	Method(GetNumWorldWonders);
 
 	Method(GetAIAutoPlay);
+	Method(GetBarbarianKings);
+	Method(GetBarbarianUnitWeights);
 	Method(SetAIAutoPlay);
 
 	Method(IsScoreDirty);
@@ -1430,6 +1433,75 @@ int CvLuaGame::lGetNumWorldWonders(lua_State* L)
 int CvLuaGame::lGetAIAutoPlay(lua_State* L)
 {
 	return BasicLuaMethod(L, &CvGame::getAIAutoPlay);
+}
+//------------------------------------------------------------------------------
+// table Game.GetBarbarianKings()
+// The kings whom nobody has beaten yet, and what their tribes are doing. Strategy: 0 = they gather, 1 = they raid, 2 = they invade.
+// Phase: 0 = they march, 1 = they attack
+int CvLuaGame::lGetBarbarianKings(lua_State* L)
+{
+	const std::vector<CvBarbarianTribes::Tribe>& vTribes = CvBarbarianTribes::GetTribes();
+	lua_createtable(L, (int)vTribes.size(), 0);
+	for(size_t i = 0; i < vTribes.size(); i++)
+	{
+		const CvBarbarianTribes::Tribe& kTribe = vTribes[i];
+		const CvBarbarianTribes::Campaign& kCampaign = kTribe.kCampaign;
+		const std::pair<const char*, int> akNumbers[] = {
+			std::make_pair("Tribe", kTribe.iKing), std::make_pair("UnitID", kTribe.iUnitID), std::make_pair("CityID", kTribe.iCityID), std::make_pair("Burned", kTribe.iBurned),
+			std::make_pair("Strategy", (int)kCampaign.eStrategy), std::make_pair("Phase", (int)kCampaign.ePhase),
+			std::make_pair("TargetPlayer", (int)kCampaign.eEnemy), std::make_pair("TargetCityID", kCampaign.iCityID),
+			std::make_pair("LandMeeting", kCampaign.iLandMeeting), std::make_pair("SeaMeeting", kCampaign.iSeaMeeting),
+			std::make_pair("PhaseTurn", kCampaign.iPhaseTurn), std::make_pair("CommitUntil", kCampaign.iCommitUntil), std::make_pair("NextTurn", kCampaign.iNextTurn),
+		};
+		lua_createtable(L, 0, 15);
+		for(size_t j = 0; j < sizeof(akNumbers) / sizeof(akNumbers[0]); j++)
+		{
+			lua_pushinteger(L, akNumbers[j].second);
+			lua_setfield(L, -2, akNumbers[j].first);
+		}
+		const std::pair<const char*, const std::vector<int>*> akLists[] = { std::make_pair("Held", &kTribe.viHeld), std::make_pair("Units", &kCampaign.viUnits) };
+		for(size_t j = 0; j < sizeof(akLists) / sizeof(akLists[0]); j++)
+		{
+			const std::vector<int>& viIDs = *akLists[j].second;
+			lua_createtable(L, (int)viIDs.size(), 0);
+			for(size_t k = 0; k < viIDs.size(); k++)
+			{
+				lua_pushinteger(L, viIDs[k]);
+				lua_rawseti(L, -2, (int)k + 1);
+			}
+			lua_setfield(L, -2, akLists[j].first);
+		}
+		lua_rawseti(L, -2, (int)i + 1);
+	}
+	return 1;
+}
+//------------------------------------------------------------------------------
+// table Game.GetBarbarianUnitWeights(int iCityID)
+// What this barbarian city may train next: {Unit = unit type, Weight = weight, Sea = true for ships}. The city first decides between
+// ships and land units, and then the chance of each one is its weight divided by the sum of its kind. Empty if the barbarians do not own it
+int CvLuaGame::lGetBarbarianUnitWeights(lua_State* L)
+{
+	const CvCity* pCity = GET_PLAYER(BARBARIAN_PLAYER).getCity(luaL_checkint(L, 1));
+	CvBarbarianTribes::UnitWeights avChoices[2];
+	if(pCity != NULL)
+		CvBarbarianTribes::GetUnitWeights(*pCity, avChoices);
+	lua_createtable(L, (int)(avChoices[0].size() + avChoices[1].size()), 0);
+	int iIndex = 1;
+	for(int iSea = 0; iSea < 2; iSea++)
+	{
+		for(size_t i = 0; i < avChoices[iSea].size(); i++)
+		{
+			lua_createtable(L, 0, 3);
+			lua_pushinteger(L, avChoices[iSea][i].first);
+			lua_setfield(L, -2, "Unit");
+			lua_pushinteger(L, avChoices[iSea][i].second);
+			lua_setfield(L, -2, "Weight");
+			lua_pushboolean(L, iSea == 1);
+			lua_setfield(L, -2, "Sea");
+			lua_rawseti(L, -2, iIndex++);
+		}
+	}
+	return 1;
 }
 //------------------------------------------------------------------------------
 //void setAIAutoPlay(int iNewValue);
