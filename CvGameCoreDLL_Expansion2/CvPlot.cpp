@@ -8,6 +8,7 @@
 
 #include "CvGameCoreDLLPCH.h"
 #include "CvBarbarianTribes.h"
+#include "CvLaborPower.h"
 #include "CvPlot.h"
 #include "CvCity.h"
 #include "CvUnit.h"
@@ -58,8 +59,10 @@
 //	 * Improvement Revealed array is now hashed
 // Version 7
 //   * Added m_eImprovementTypeUnderConstruction variable to be serialized
+// Version 8
+//   * LP games remember whether the current improvement was automatic.
 //------------------------------------------------------------------------------
-const int g_CurrentCvPlotVersion = 7;
+const int g_CurrentCvPlotVersion = 8;
 
 //	--------------------------------------------------------------------------------
 namespace FSerialization
@@ -186,6 +189,7 @@ unsigned CvPlot::sm_uiYieldStamp = 0;
 CvPlot::CvPlot() :
 	m_syncArchive(*this)
 	, m_eFeatureType("CvPlot::m_eFeatureType", m_syncArchive, true)
+	, m_bAutomaticTerrain("CvPlot::m_bAutomaticTerrain", m_syncArchive, false, true)
 {
 	FSerialization::plotsToCheck.insert(this);
 	m_paiBuildProgress = NULL;
@@ -276,6 +280,7 @@ void CvPlot::reset(int iX, int iY, bool bConstructorCall)
 	m_bPotentialCityWork = false;
 	m_bPlotLayoutDirty = false;
 	m_bLayoutStateWorked = false;
+	m_bAutomaticTerrain = false;
 	m_bImprovementPillaged = false;
 	m_bRoutePillaged = false;
 	m_bBarbCampNotConverting = false;
@@ -2741,6 +2746,12 @@ bool CvPlot::canHaveImprovement(ImprovementTypes eImprovement, TeamTypes eTeam, 
 //	--------------------------------------------------------------------------------
 bool CvPlot::canBuild(BuildTypes eBuild, PlayerTypes ePlayer, bool bTestVisible, bool bTestPlotOwner) const
 {
+	return CanBuildInternal(eBuild, ePlayer, bTestVisible, bTestPlotOwner, false, false);
+}
+
+//	--------------------------------------------------------------------------------
+bool CvPlot::CanBuildInternal(BuildTypes eBuild, PlayerTypes ePlayer, bool bTestVisible, bool bTestPlotOwner, bool bIgnoreSame, bool bIgnoreNextDoor) const
+{
 	TeamTypes eTeam = GET_PLAYER(ePlayer).getTeam();
 
 	ImprovementTypes eImprovement;
@@ -2844,7 +2855,7 @@ bool CvPlot::canBuild(BuildTypes eBuild, PlayerTypes ePlayer, bool bTestVisible,
 			}
 		}
 		// Already an improvement here
-		if(getImprovementType() != NO_IMPROVEMENT)
+		if(getImprovementType() != NO_IMPROVEMENT && !(bIgnoreSame && getImprovementType() == eImprovement))
 		{
 
 			if(GC.getImprovementInfo(getImprovementType())->IsPermanent())
@@ -2909,7 +2920,7 @@ bool CvPlot::canBuild(BuildTypes eBuild, PlayerTypes ePlayer, bool bTestVisible,
 								return false;
 							}
 							int iBuildProgress = pAdjacentPlot->getBuildProgress(eBuild);
-							if (iBuildProgress > 0)
+							if (iBuildProgress > 0 && !bIgnoreNextDoor)
 							{
 								return false;
 							}
@@ -5945,7 +5956,7 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 					ResourceTypes eResourceFromImprovement = (ResourceTypes)pImprovementInfo->GetResourceFromImprovement();
 					int iQuantity = pImprovementInfo->GetResourceQuantityFromImprovement();
 
-					if (eOldOwner != NO_PLAYER && eResourceFromImprovement != NO_RESOURCE)
+					if (eOldOwner != NO_PLAYER && eResourceFromImprovement != NO_RESOURCE && !IsImprovementPillaged())
 					{
 						GET_PLAYER(getOwner()).changeNumResourceTotal(eResourceFromImprovement, (-1 * iQuantity));
 					}
@@ -5961,7 +5972,7 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 							{
 								eResource = (ResourceTypes)iResourceLoop;
 								int iQuantity = getWorkingCity()->GetResourceFromImprovement(eResource, getImprovementType());
-								if (eOldOwner != NO_PLAYER && iQuantity != 0)
+								if (eOldOwner != NO_PLAYER && iQuantity != 0 && !IsImprovementPillaged())
 								{
 									GET_PLAYER(getOwner()).changeNumResourceTotal(eResource, (-1 * iQuantity));
 								}
@@ -6048,6 +6059,7 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 			pUnitNode = headUnitNode();
 
 			// ACTUALLY CHANGE OWNERSHIP HERE
+			m_bAutomaticTerrain = false; // even if the plot later returns to its old owner
 			m_eOwner = eNewValue;
 
 			setWorkingCityOverride(NULL);
@@ -6339,6 +6351,11 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 			if(bCheckUnits)
 			{
 				verifyUnitValidPlot();
+			}
+
+			if(eOldOwner != NO_PLAYER)
+			{
+				GET_PLAYER(eOldOwner).GetLaborPower()->PlotLost(GetPlotIndex());
 			}
 
 			if(GC.getGame().isDebugMode())
@@ -7611,6 +7628,11 @@ ImprovementTypes CvPlot::getImprovementTypeNeededToImproveResource(PlayerTypes e
 //	--------------------------------------------------------------------------------
 void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder)
 {
+	SetImprovementInternal(eNewValue, eBuilder, false);
+}
+
+void CvPlot::SetImprovementInternal(ImprovementTypes eNewValue, PlayerTypes eBuilder, bool bAutomaticTerrain)
+{
 	++sm_uiYieldStamp;
 
 	int iI;
@@ -7630,6 +7652,7 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 		}
 	}
 	bool bIgnoreResourceTechPrereq = bGiftFromMajor; // If it is a gift from a major civ, our tech limitations do not apply
+	const bool bOldPillaged = IsImprovementPillaged(); // Pillaging already took away what the old improvement gave
 
 	if(eOldImprovement != eNewValue)
 	{
@@ -7645,7 +7668,10 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 					//New improvement over old? Remove old, add new.
 					if (eOldImprovement != NO_IMPROVEMENT)
 					{
-						pOwningCity->ChangeNumImprovementWorked(eOldImprovement, -1);
+						if (!bOldPillaged)
+						{
+							pOwningCity->ChangeNumImprovementWorked(eOldImprovement, -1);
+						}
 						//We added new improvement (wasn't deleted) - add here.
 						if (eNewValue != NO_IMPROVEMENT)
 						{
@@ -7875,7 +7901,17 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 			}
 		}
 
+		// make sure this plot is not disabled. There is no improvement at this moment, because the new one is counted below
+		m_eImprovementType = NO_IMPROVEMENT;
+#if defined(MOD_EVENTS_TILE_IMPROVEMENTS)
+		SetImprovementPillaged(false, false);
+#else
+		SetImprovementPillaged(false);
+#endif
 		m_eImprovementType = eNewValue;
+		// Set before any BuildFinished hook can replace the result. Roads and
+		// pillage/repair do not install an improvement and leave its origin alone.
+		m_bAutomaticTerrain = bAutomaticTerrain && eBuilder == getOwner() && eNewValue != NO_IMPROVEMENT;
 
 		invalidateWaterFlags();
 
@@ -7920,13 +7956,6 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 		}
 
 		setUpgradeProgress(0);
-
-		// make sure this plot is not disabled
-#if defined(MOD_EVENTS_TILE_IMPROVEMENTS)
-		SetImprovementPillaged(false, false);
-#else
-		SetImprovementPillaged(false);
-#endif
 
 		TeamTypes ObserverTeam = NO_TEAM;
 		if(GET_PLAYER(GC.getGame().getActivePlayer()).isObserver()) ObserverTeam = GC.getGame().getActiveTeam();
@@ -8095,7 +8124,7 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 		}
 
 		// If we're removing an Improvement that hooked up a resource then we need to take away the bonus
-		if(eOldImprovement != NO_IMPROVEMENT && !isCity())
+		if(eOldImprovement != NO_IMPROVEMENT && !isCity() && !bOldPillaged)
 		{
 			if(isOwned())
 			{
@@ -8129,55 +8158,6 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 						}
 					}
 				}
-
-#if defined(MOD_ROG_CORE)
-				//Resource from improvement - change ownership if needed.
-				ResourceTypes eResourceFromImprovement = (ResourceTypes)GC.getImprovementInfo(eOldImprovement)->GetResourceFromImprovement();
-				int iQuantity = (ResourceTypes)GC.getImprovementInfo(eOldImprovement)->GetResourceQuantityFromImprovement();
-
-				if (eResourceFromImprovement != NO_RESOURCE && eNewValue != NO_IMPROVEMENT)
-				{
-
-					if (eOldImprovement != NO_IMPROVEMENT)
-					{
-						owningPlayer.changeNumResourceTotal(eResourceFromImprovement, (-1 * iQuantity));
-					}
-					else
-					{
-						owningPlayer.changeNumResourceTotal(eResourceFromImprovement, (-1 * iQuantity), true);
-					}
-				}
-#endif
-
-
-#if defined(MOD_ROG_CORE)
-				//Resource from improvement - change ownership if needed.
-				if (getWorkingCity() != NULL)
-				{
-					ResourceTypes eResource;
-					for (int iResourceLoop = 0; iResourceLoop < GC.getNumResourceInfos(); iResourceLoop++)
-					{
-						eResource = (ResourceTypes)iResourceLoop;
-
-						int iNumResource = getWorkingCity()->GetResourceFromImprovement(eResource, eOldImprovement);
-
-						if (iNumResource != 0 && eNewValue != NO_IMPROVEMENT)
-						{
-
-							if (eOldImprovement != NO_IMPROVEMENT)
-							{
-								owningPlayer.changeNumResourceTotal(eResource, (-1 * iNumResource));
-							}
-							else
-							{
-								owningPlayer.changeNumResourceTotal(eResource, (-1 * iNumResource), true);
-							}
-						}
-					}
-				}
-#endif
-
-
 			}
 		}
 
@@ -8263,7 +8243,8 @@ void CvPlot::SetImprovementPillaged(bool bPillaged)
 		{
 			if(getTeam() != NO_TEAM)
 			{
-				if(GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes) GC.getResourceInfo(getResourceType())->getTechCityTrade()))
+				if((GET_PLAYER(getOwner()).isMinorCiv() && IsImprovedByGiftFromMajor()) || // A gift ignores the tech limits, see setImprovementType
+					GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes) GC.getResourceInfo(getResourceType())->getTechCityTrade()))
 				{
 					if(GC.getImprovementInfo(getImprovementType())->IsImprovementResourceTrade(getResourceType()))
 					{
@@ -11553,6 +11534,11 @@ bool CvPlot::getAnyBuildProgress() const
 // Returns true if build finished...
 bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, PlayerTypes ePlayer)
 {
+	return ChangeBuildProgressInternal(eBuild, iChange, ePlayer, false);
+}
+
+bool CvPlot::ChangeBuildProgressInternal(BuildTypes eBuild, int iChange, PlayerTypes ePlayer, bool bAutomaticTerrain)
+{
 	CvCity* pCity;
 	CvString strBuffer;
 	bool bFinished = false;
@@ -11711,10 +11697,10 @@ bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, PlayerTypes ePl
 				}
 				if(!eClearImprovement)
 				{
-					setImprovementType(eImprovement, ePlayer);
+					SetImprovementInternal(eImprovement, ePlayer, bAutomaticTerrain && eCreateItemMod < 2);
 				}
 #else
-				setImprovementType(eImprovement, ePlayer);
+				SetImprovementInternal(eImprovement, ePlayer, bAutomaticTerrain);
 #endif		
 				
 #if defined(MOD_BUGFIX_MINOR)
@@ -12749,6 +12735,9 @@ void CvPlot::read(FDataStream& kStream)
 #ifdef MOD_IMPROVEMENTS_UPGRADE
 	kStream >> m_iXP;
 #endif
+	// reset() leaves pre-v8 improvements protected, regardless of their builder.
+	if(uiVersion >= 8)
+		kStream >> m_bAutomaticTerrain;
 
 	updateImpassable();
 }
@@ -12761,7 +12750,7 @@ void CvPlot::read(FDataStream& kStream)
 void CvPlot::write(FDataStream& kStream) const
 {
 	// Current version number
-	uint uiVersion = g_CurrentCvPlotVersion;
+	uint uiVersion = CvLaborPower::IsEnabled() ? g_CurrentCvPlotVersion : 7;
 	kStream << uiVersion;
 	MOD_SERIALIZE_INIT_WRITE(kStream);
 
@@ -12913,6 +12902,8 @@ void CvPlot::write(FDataStream& kStream) const
 #ifdef MOD_IMPROVEMENTS_UPGRADE
 	kStream << m_iXP;
 #endif
+	if(uiVersion >= 8)
+		kStream << m_bAutomaticTerrain;
 }
 
 //	--------------------------------------------------------------------------------
