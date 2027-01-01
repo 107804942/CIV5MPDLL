@@ -8269,6 +8269,10 @@ bool CvUnit::canRecruitFromTacticalAI() const
 	{
 		return false;
 	}
+#if defined(MOD_GLOBAL_SUZERAIN)
+	// A district column must not also fill a national operation slot.
+	if (MOD_GLOBAL_SUZERAIN && GetProvinceTask() == PROVINCE_TASK_ORDER_CITY) return false;
+#endif
 	if(m_eTacticalMove != NO_TACTICAL_MOVE)
 	{
 		return GC.GetGameTacticalMoves()->GetEntry(m_eTacticalMove)->CanRecruitForOperations();
@@ -22045,7 +22049,6 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 #endif
 
 			pNewPlot->addUnit(this, bUpdate);
-			CvLaborPower::UnitEntered(this, pNewPlot);
 
 			pNewPlot->area()->changeUnitsPerPlayer(getOwner(), 1);
 			pNewCity = pNewPlot->getPlotCity();
@@ -31296,7 +31299,7 @@ void CvUnit::SetLevyTarget(int iProvince)
 bool CvUnit::HasProvinceOrder() const
 {
 	return MOD_GLOBAL_SUZERAIN && (GetProvinceTask() == PROVINCE_TASK_ORDER_RAID
-		|| GetProvinceTask() == PROVINCE_TASK_ORDER_MOVE);
+		|| GetProvinceTask() == PROVINCE_TASK_ORDER_MOVE || GetProvinceTask() == PROVINCE_TASK_ORDER_CITY);
 }
 
 void CvUnit::CancelProvinceOrder(bool bManual)

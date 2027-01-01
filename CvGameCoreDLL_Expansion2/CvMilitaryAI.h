@@ -60,6 +60,7 @@ public:
 	bool IsOnlyMinorCivs() const;
 	bool IsDontUpdateCityFlavors() const;
 	bool RequiresCitySpecializationUpdate() const;
+	bool IsNoLaborPowerTraining() const;
 
 	int GetTechPrereq() const;
 	int GetTechObsolete() const;
@@ -81,6 +82,7 @@ private:
 	bool m_bNoMinorCivs;
 	bool m_bOnlyMinorCivs;
 	bool m_bUpdateCitySpecializations;
+	bool m_bNoLaborPowerTraining;
 
 	int m_iTechPrereq;
 	int m_iTechObsolete;
@@ -239,6 +241,8 @@ public:
 	// Planned sieges of barbarian cities
 	static bool PlansBarbarianSieges();
 	bool IsNeededAtHome();
+	bool UsesTribeCampaign() const;
+	int TribeRecruitScore(const CvUnit& unit) const;
 	bool IsAtHome(const CvUnit& kUnit) const;
 	std::vector<int> GetCityGuards(bool bFieldArmy = false) const;
 	CvAIOperation* GetBarbarianSiege();
